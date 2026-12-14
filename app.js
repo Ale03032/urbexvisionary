@@ -50,7 +50,6 @@
   let currentCam = 0;
   let camVelocity = 0;
   let animRaf = 0;
-  let lastInterFloorScrollMs = 0;
   let isUserPointerScroll = false;
   let scrollSettleTimer = 0;
   let programmaticScrollUntilMs = 0;
@@ -180,9 +179,6 @@
 
   function requestCameraUpdate() {
     targetCam = computeTargetCam();
-    if (Math.abs(targetCam - 2) > 0.08 && performance.now() >= programmaticScrollUntilMs) {
-      lastInterFloorScrollMs = performance.now();
-    }
     if (!animRaf) {
       animRaf = requestAnimationFrame(tickCamera);
     }
@@ -193,7 +189,6 @@
     const stops = getFloorScrollPositions();
     const top = stops[targetIdx];
     if (typeof top === 'number') {
-      if (targetIdx === 2) lastInterFloorScrollMs = 0;
       programmaticScrollUntilMs = performance.now() + 900;
       window.scrollTo({
         top,
@@ -820,95 +815,8 @@
       }
     }, { passive: true });
 
-    // Wheel / trackpad scrolling along the Z-axis gallery with boundary handoff to adjacent floors
-    let wheelSettleTimer = 0;
-    let wheelStartIdx = 0;
-    let wheelNetDelta = 0;
-    let wheelActive = false;
-    let lastBoundaryWheelMs = 0;
-    let lastWheelBoundarySide = 0;
-
-    miniCorridorPane.addEventListener('wheel', (e) => {
-      if (e.ctrlKey) return;
-      if (miniViewMode !== 'corridor' || !miniStations.length) return;
-      if (lightbox?.open || regestoDialog?.open || registerDialog?.open) return;
-
-      const cam = computeTargetCam();
-      if (Math.abs(cam - 2) > 0.16) return;
-
-      const modeScale = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1;
-      const dx = e.deltaX * modeScale;
-      const dy = e.deltaY * modeScale;
-      const isHorizontal = Math.abs(dx) > Math.abs(dy);
-      const delta = isHorizontal ? dx : dy;
-      if (Math.abs(delta) < 0.5) return;
-
-      const now = performance.now();
-      if (!isHorizontal && now - lastInterFloorScrollMs < 320) {
-        return;
-      }
-
-      const atStart = targetMiniZ <= 1;
-      const atEnd = targetMiniZ >= MAX_MINI_Z - 1;
-
-      if (!isHorizontal) {
-        if (delta < 0 && atStart) {
-          if (lastWheelBoundarySide === -1 && now - lastBoundaryWheelMs < 280) {
-            lastBoundaryWheelMs = now;
-            e.preventDefault();
-            return;
-          }
-          lastWheelBoundarySide = 0;
-          return;
-        }
-        if (delta > 0 && atEnd) {
-          if (lastWheelBoundarySide === 1 && now - lastBoundaryWheelMs < 280) {
-            lastBoundaryWheelMs = now;
-            e.preventDefault();
-            return;
-          }
-          lastWheelBoundarySide = 0;
-          return;
-        }
-      }
-
-      e.preventDefault();
-
-      if (Math.abs(cam - 2) > 0.015) {
-        scrollToFloor(2, prefersReduced);
-      }
-
-      if (!wheelActive) {
-        wheelActive = true;
-        wheelStartIdx = Math.round(targetMiniZ / MINI_STEP_Z);
-        wheelNetDelta = 0;
-      }
-      wheelNetDelta += delta;
-
-      const nextZ = clamp(targetMiniZ + delta * 6.5, 0, MAX_MINI_Z);
-      if (nextZ <= 1 && delta < 0) {
-        lastWheelBoundarySide = -1;
-        lastBoundaryWheelMs = now;
-      } else if (nextZ >= MAX_MINI_Z - 1 && delta > 0) {
-        lastWheelBoundarySide = 1;
-        lastBoundaryWheelMs = now;
-      } else {
-        lastWheelBoundarySide = 0;
-      }
-
-      setMiniTargetZ(nextZ, false);
-
-      clearTimeout(wheelSettleTimer);
-      wheelSettleTimer = window.setTimeout(() => {
-        wheelActive = false;
-        let snapIdx = Math.round(targetMiniZ / MINI_STEP_Z);
-        if (snapIdx === wheelStartIdx && Math.abs(wheelNetDelta) >= 24) {
-          snapIdx = clamp(wheelStartIdx + Math.sign(wheelNetDelta), 0, miniStations.length - 1);
-        }
-        setMiniTargetZ(snapIdx * MINI_STEP_Z, false);
-        wheelNetDelta = 0;
-      }, 150);
-    }, { passive: false });
+    // Nota: nessun listener 'wheel' sulla galleria. La rotella scorre sempre la pagina;
+    // le foto si cambiano solo con frecce ← →, pulsanti, scrubber, trascinamento o swipe.
 
     // Desktop drag & touch horizontal swipe along Z
     let isDraggingCorridor = false;
@@ -1142,7 +1050,7 @@
 
     if (opereBottomHint) {
       opereBottomHint.textContent = isCorridor
-        ? `Scorri con rotella, frecce ← → o trascina per attraversare le ${works.length} opere · Clicca una foto per scheda e lente`
+        ? `Usa le frecce ← → per attraversare le ${works.length} opere · Clicca una foto per scheda e lente`
         : `Visione in griglia delle ${works.length} opere · Filtra per capitolo o clicca una fotografia per aprirla`;
     }
 
