@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VISIONARY · Oltre la Polvere · Portfolio fotografico di Alessandro Bacciocchi</title>
+  <meta name="description" content="Portfolio fotografico di Alessandro Bacciocchi (@urbexvisionary): Galleria Buia interattiva con una selezione di 24 opere, visione in griglia e registrazione gratuita alla mostra a Hangar 68, Brescia.">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VISIONARY · Oltre la Polvere · Portfolio Fotografico">
+  <meta property="og:description" content="Portfolio fotografico di Alessandro Bacciocchi (@urbexvisionary).">
+  <meta property="og:url" content="https://ale03032.github.io/urbexvisionary/">
+  <meta property="og:image" content="https://ale03032.github.io/urbexvisionary/assets/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/logo_v_p12_avorio_ocra.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#f2-title">Vai direttamente alle opere</a>
+
+  <!-- ========================================================================
+       MINIMAL PORTFOLIO TOP BAR (NO CAMERA TELEMETRY / QUOTA / FLOOR CODES)
+       ======================================================================== -->
+  <header class="pov-topbar" aria-label="Intestazione portfolio">
+    <a href="#snap-0" class="pov-brand" data-goto-floor="0" aria-label="VISIONARY · Torna all’inizio">
+      <img src="assets/visionary-wordmark.svg" alt="VISIONARY" width="146" height="16">
+      <span class="pov-handle">Portfolio fotografico</span>
+    </a>
+
+    <nav class="pov-actions" aria-label="Sezioni principali">
+      <button type="button" class="hud-btn tel-hide-xs" data-goto-floor="1">
+        <span>Chi sono</span>
+      </button>
+      <button type="button" class="hud-btn" data-goto-floor="2">
+        <span>Opere</span>
+      </button>
+      <button type="button" class="hud-btn hud-btn-ocra" data-goto-floor="3">
+        <span>Hangar 68</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       LEFT PURE BUILDING SILHOUETTE (NO TEXT, NO SCROLL LINE — ONLY THE PALAZZO)
+       Each story of the building lights up on scroll and can be clicked!
+       ======================================================================== -->
+  <nav class="palazzo-nav" aria-label="Navigazione livelli dell’edificio">
+    <div class="palazzo-only-wrap">
+      <svg class="palazzo-svg" viewBox="0 0 60 268" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Pitched Roof, Chimney & Cornice -->
+        <path class="pal-roof" d="M8 28 L30 8 L52 28 Z" />
+        <rect class="pal-chimney" x="39" y="11" width="5" height="11" rx="1" />
+        <rect class="pal-cornice" x="6" y="27" width="48" height="3" rx="1.5" />
+
+        <!-- Outer Palazzo Walls -->
+        <rect class="pal-facade" x="10" y="30" width="40" height="168" rx="1.5" />
+        <rect class="pal-basement" x="10" y="203" width="40" height="55" rx="1.5" />
+
+        <!-- Story 0 (Home) -->
+        <g class="pal-story is-active" data-story="0">
+          <rect class="pal-room-glow" x="12" y="32" width="36" height="51" rx="2" />
+          <rect class="pal-win" x="17" y="43" width="10" height="22" rx="2" />
+          <rect class="pal-win" x="33" y="43" width="10" height="22" rx="2" />
+        </g>
+
+        <!-- Slab 1 -->
+        <rect class="pal-slab-line" x="10" y="84" width="40" height="2.5" />
+
+        <!-- Story 1 (Chi sono) -->
+        <g class="pal-story" data-story="1">
+          <rect class="pal-room-glow" x="12" y="88" width="36" height="51" rx="2" />
+          <path class="pal-win" d="M17 105 A5 5 0 0 1 27 105 V126 H17 Z" />
+          <path class="pal-win" d="M33 105 A5 5 0 0 1 43 105 V126 H33 Z" />
+        </g>
+
+        <!-- Slab 2 -->
+        <rect class="pal-slab-line" x="10" y="140" width="40" height="2.5" />
+
+        <!-- Story 2 (Opere) -->
+        <g class="pal-story" data-story="2">
+          <rect class="pal-room-glow" x="12" y="144" width="36" height="52" rx="2" />
+          <rect class="pal-win" x="15" y="158" width="6" height="22" rx="1.5" />
+          <path class="pal-win" d="M24 160 A6 6 0 0 1 36 160 V196 H24 Z" />
+          <rect class="pal-win" x="39" y="158" width="6" height="22" rx="1.5" />
+        </g>
+
+        <!-- Street Ground Line -->
+        <rect class="pal-ground-line" x="3" y="198" width="54" height="3.5" rx="1.75" />
+
+        <!-- Story 3 (Hangar 68 / Fondamenta) -->
+        <g class="pal-story" data-story="3">
+          <rect class="pal-room-glow" x="12" y="205" width="36" height="51" rx="2" />
+          <rect class="pal-win" x="16" y="218" width="28" height="20" rx="3" />
+        </g>
+      </svg>
+
+      <!-- Invisible Accessible Hit-Targets directly over the 4 stories of the building -->
+      <div class="palazzo-hit-zones">
+        <button type="button" class="pal-hit-btn is-active" data-goto-floor="0" aria-current="true" aria-label="Vai a Home"></button>
+        <button type="button" class="pal-hit-btn" data-goto-floor="1" aria-label="Vai a Chi sono"></button>
+        <button type="button" class="pal-hit-btn" data-goto-floor="2" aria-label="Vai a Opere"></button>
+        <button type="button" class="pal-hit-btn" data-goto-floor="3" aria-label="Vai a Hangar 68"></button>
+      </div>
+    </div>
+
+    <!-- Mobile Compact Navigation Bar -->
+    <ol class="mobile-floor-bar">
+      <li><button type="button" class="shaft-btn is-active" data-goto-floor="0" aria-current="true">Home</button></li>
+      <li><button type="button" class="shaft-btn" data-goto-floor="1">Chi sono</button></li>
+      <li><button type="button" class="shaft-btn" data-goto-floor="2">Opere</button></li>
+      <li><button type="button" class="shaft-btn" data-goto-floor="3">Hangar 68</button></li>
+    </ol>
+  </nav>
+
+  <!-- ========================================================================
+       FIXED 3D ARCHITECTURAL BUILDING VIEWPORT
+       ======================================================================== -->
+  <div class="camera-viewport" id="camera-viewport">
+    <!-- Floating Dust Motes in Natural Light -->
+    <canvas id="dust-canvas" class="dust-canvas" aria-hidden="true"></canvas>
+
+    <main class="building-3d-world" id="building-world">
+      <!-- ====================================================================
+           FLOOR 0: HOME (CLEAR PORTFOLIO IDENTITY)
+           ==================================================================== -->
+      <section class="floor-scene is-current" data-floor="0" aria-labelledby="f0-title">
+        <div class="room-box">
+          <div class="room-ceiling" aria-hidden="true"></div>
+          <div class="room-floor" aria-hidden="true"></div>
+
+          <div class="room-backwall">
+            <img
+              src="photos/full/DSC_2999.webp"
+              alt="L’Antico Registro: volume contabile antico illuminato da luce naturale radente nella polvere"
+              width="1178"
+              height="1760"
+              fetchpriority="high"
+              draggable="false"
+              class="room-bg-img pos-right"
+            >
+            <div class="room-vignette"></div>
+            <div class="light-shaft" aria-hidden="true"></div>
+          </div>
+
+          <div class="room-content hero-room-content">
+            <h1 id="f0-title" class="hero-monument">
+              <span class="sr-only">VISIONARY · Oltre la Polvere — Portfolio fotografico di Alessandro Bacciocchi</span>
+              <img
+                src="assets/visionary-wordmark.svg"
+                alt=""
+                width="540"
+                height="58"
+                draggable="false"
+                class="hero-wordmark-svg"
+              >
+              <span class="hero-sub-tracked" aria-hidden="true">OLTRE LA POLVERE</span>
+            </h1>
+
+            <p class="hero-portfolio-headline">
+              Portfolio fotografico di <strong>Alessandro Bacciocchi</strong>
+            </p>
+            <p class="hero-portfolio-sub">
+              Fotografia dell’abbandono e custodia della memoria · @urbexvisionary
+            </p>
+
+            <blockquote class="urbex-creed">
+              “Take nothing but photographs, leave nothing but footprints.”
+            </blockquote>
+
+            <div class="hero-cta-group">
+              <button type="button" class="btn-urbex btn-urbex-primary" data-goto-floor="2">
+                <span>Esplora le opere</span>
+                <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 10h11m0 0L11 5.5m4.5 4.5L11 14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" class="btn-urbex" data-goto-floor="1">
+                <span>Chi sono</span>
+                <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 4v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="floor-descent-cue" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <path d="M10 4v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Scorri per scendere nel portfolio</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           FLOOR 1: CHI SONO
+           ==================================================================== -->
+      <section class="floor-scene" data-floor="1" aria-labelledby="f1-title">
+        <div class="room-box">
+          <div class="room-ceiling" aria-hidden="true"></div>
+          <div class="room-floor" aria-hidden="true"></div>
+
+          <div class="room-backwall">
+            <img
+              src="photos/full/DSC_2230.webp"
+              alt=""
+              width="1178"
+              height="1760"
+              loading="lazy"
+              draggable="false"
+              class="room-bg-img pos-ambient"
+              aria-hidden="true"
+            >
+            <div class="room-vignette"></div>
+            <div class="light-shaft" aria-hidden="true"></div>
+          </div>
+
+          <div class="room-content about-room-content">
+            <div class="about-grid">
+              <!-- Left Column: Biography & Poetics -->
+              <div class="about-col-bio">
+                <h2 id="f1-title" class="floor-title">CHI SONO</h2>
+                <p class="about-author-tag">Alessandro Bacciocchi · @urbexvisionary</p>
+
+                <p class="about-lead">
+                  Fotografo e visual designer, avvio il progetto di ricerca <strong>Visionary</strong> nel gennaio 2025 percorrendo oltre <strong>1.800 chilometri attraverso sette regioni italiane</strong> per documentare opifici dismessi, archivi dimenticati e dimore storiche in stato di abbandono.
+                </p>
+
+                <p class="about-body about-hide-xs">
+                  Lontano dalle consuete panoramiche spettacolari di grandi sale vuote, la mia ricerca isola il singolo dettaglio rimasto fermo sul posto: un registro contabile coperto di polvere, una chiave numerata, un velluto consunto. Ogni scatto nasce su treppiede con <strong>reflex Nikon D80</strong> e sola luce naturale radente, senza alcuna messa in scena.
+                </p>
+
+                <blockquote class="urbex-creed about-quote">
+                  “La fotografia non salva gli edifici dal crollo, ma impedisce che crollino nella nostra indifferenza.”
+                </blockquote>
+              </div>
+
+              <!-- Right Column: Three Founding Principles in Editorial Prose -->
+              <div class="about-col-ethic">
+                <h3 class="about-ethic-heading">I tre principi sul campo</h3>
+
+                <p class="about-ethic-prose">
+                  Ogni esplorazione risponde a un patto silenzioso di rispetto verso i luoghi attraversati: <strong>nessuna effrazione</strong>, accedendo unicamente attraverso varchi già aperti dal tempo e dal degrado naturale, e <strong>materia intatta</strong>, perché nessun registro, reperto o frammento viene mai spostato, messo in posa o sottratto alla polvere che lo custodisce.
+                </p>
+
+                <p class="about-ethic-prose">
+                  A difesa di architetture fragili ed esposte a saccheggi o vandalismi, gli edifici documentati restano sempre <strong>luoghi protetti</strong>, privi di coordinate geografiche o riferimenti riconoscibili: la fotografia custodisce ciò che sopravvive nell’ombra senza mai tradirne il silenzio.
+                </p>
+
+                <div class="aeb-foot">
+                  <a href="https://www.instagram.com/urbexvisionary/" target="_blank" rel="noopener noreferrer" class="btn-urbex btn-urbex-sm">
+                    <span>@urbexvisionary</span>
+                    <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M6 14 14 6m0 0H7.5M14 6v6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </a>
+                  <button type="button" class="btn-urbex btn-urbex-primary btn-urbex-sm" data-goto-floor="2">
+                    <span>Scendi a Opere</span>
+                    <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 4v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           FLOOR 2: OPERE (MINIATURE GALLERIA BUIA + 24-WORK GRID VIEW)
+           ==================================================================== -->
+      <section class="floor-scene" data-floor="2" aria-labelledby="f2-title">
+        <div class="room-box">
+          <div class="room-ceiling" aria-hidden="true"></div>
+          <div class="room-floor" aria-hidden="true"></div>
+
+          <div class="room-backwall">
+            <img
+              src="photos/full/DSC_9163.webp"
+              alt=""
+              width="1178"
+              height="1760"
+              loading="lazy"
+              draggable="false"
+              class="room-bg-img pos-ambient"
+              aria-hidden="true"
+            >
+            <div class="room-vignette"></div>
+            <div class="light-shaft" aria-hidden="true"></div>
+          </div>
+
+          <div class="room-content chapter-room-content">
+            <div
+              class="gallery-carousel mini-galleria-wrap"
+              id="portfolio-carousel"
+              role="region"
+              aria-label="Galleria Buia: selezione di 24 opere"
+            >
+              <div class="chapter-room-header">
+                <div class="opere-heading-row">
+                  <h2 id="f2-title" class="floor-title">OPERE</h2>
+                  <span class="opere-corpus-tag tel-hide-xs">Galleria buia · selezione di 24 fotografie</span>
+                </div>
+
+                <div class="chapter-rail-controls">
+                  <div class="opere-view-switch" role="group" aria-label="Modalità di visione opere">
+                    <button
+                      type="button"
+                      id="btn-view-corridor"
+                      class="view-mode-btn is-active"
+                      aria-pressed="true"
+                    >
+                      <svg class="ctrl-svg" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <rect x="2.2" y="3.2" width="13.6" height="11.6" rx="2" stroke="currentColor" stroke-width="1.45"/>
+                        <path d="M2.6 3.6 6.8 7v4l-4.2 3.4M15.4 3.6 11.2 7v4l4.2 3.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="6.8" y="7" width="4.4" height="4" stroke="currentColor" stroke-width="1.25"/>
+                      </svg>
+                      <span>Galleria</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="btn-view-grid"
+                      class="view-mode-btn"
+                      aria-pressed="false"
+                    >
+                      <svg class="ctrl-svg" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.45"/>
+                        <rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.45"/>
+                        <rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.45"/>
+                        <rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.1" stroke="currentColor" stroke-width="1.45"/>
+                      </svg>
+                      <span>Griglia</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="btn-mini-loupe"
+                    class="hud-btn hud-btn-loupe"
+                    aria-pressed="false"
+                    aria-label="Attiva lente di ingrandimento sulle fotografie"
+                    title="Lente d’ingrandimento 2.6× (tasto L)"
+                  >
+                    <svg class="ctrl-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="8.8" cy="8.8" r="5.5" />
+                      <path d="M13 13l4.2 4.2" />
+                      <path d="M8.8 6.5v4.6M6.5 8.8h4.6" stroke-width="1.45" />
+                    </svg>
+                    <span class="tel-hide-sm">Lente</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="sq-arrow-btn"
+                    id="btn-inline-regesto"
+                    aria-label="Apri griglia delle 24 opere a schermo intero"
+                    title="Griglia a schermo intero"
+                  >
+                    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M12.5 3.5h4v4M16.5 3.5l-5 5M7.5 16.5h-4v-4M3.5 16.5l5-5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MINIATURE GALLERIA BUIA CHAMBER -->
+              <div class="mini-galleria-shell" id="mini-galleria-shell">
+                <!-- PANE 1: 3D Z-AXIS DARK GALLERY CORRIDOR -->
+                <div
+                  class="mini-corridor-pane"
+                  id="mini-corridor-pane"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Corridoio prospettico della Galleria Buia: usa le frecce sinistra e destra per attraversare le 24 opere"
+                >
+                  <canvas id="mini-corridor-canvas" class="mini-corridor-canvas" aria-hidden="true"></canvas>
+                  <div class="mini-corridor-vignette" aria-hidden="true"></div>
+
+                  <div class="mini-corridor-stage" id="mini-corridor-stage">
+                    <div id="mini-corridor-mounts" class="mini-corridor-mounts"></div>
+                  </div>
+
+                  <div class="mini-corridor-hud">
+                    <div class="mini-hud-row">
+                      <div class="mini-jumps no-scrollbar" role="group" aria-label="Capitoli della galleria">
+                        <button type="button" class="mini-jump-pill is-active" data-mini-chap="cap1">I · Carte</button>
+                        <button type="button" class="mini-jump-pill" data-mini-chap="cap2">II · Soglie</button>
+                        <button type="button" class="mini-jump-pill" data-mini-chap="cap3">III · Gesti</button>
+                        <button type="button" class="mini-jump-pill" data-mini-chap="cap4">IV · Materia</button>
+                      </div>
+
+                      <div class="mini-step-controls">
+                        <span id="mini-plate-readout" class="mini-readout">01 / 24</span>
+                        <button type="button" id="mini-step-prev" class="mini-step-btn" aria-label="Opera precedente">
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10.5 3.5 6 8l4.5 4.5" />
+                          </svg>
+                        </button>
+                        <button type="button" id="mini-step-next" class="mini-step-btn" aria-label="Opera successiva">
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5.5 3.5 10 8l-4.5 4.5" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      class="mini-progress-rail"
+                      id="mini-progress-rail"
+                      role="slider"
+                      tabindex="0"
+                      aria-label="Avanzamento tra le 24 opere"
+                      aria-valuemin="1"
+                      aria-valuemax="24"
+                      aria-valuenow="1"
+                    >
+                      <div class="mini-progress-track">
+                        <div class="mini-progress-fill" id="mini-progress-fill"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PANE 2: INLINE 24-WORK DARK GALLERY GRID -->
+                <div class="mini-grid-pane" id="mini-grid-pane" hidden>
+                  <div class="mini-grid-toolbar">
+                    <div class="mini-grid-filters no-scrollbar" role="group" aria-label="Filtra le 24 opere per capitolo">
+                      <button type="button" class="regesto-tab is-selected" data-inline-filter="all" aria-pressed="true">Tutte (24)</button>
+                      <button type="button" class="regesto-tab" data-inline-filter="cap1" aria-pressed="false">I · Carte (6)</button>
+                      <button type="button" class="regesto-tab" data-inline-filter="cap2" aria-pressed="false">II · Soglie (6)</button>
+                      <button type="button" class="regesto-tab" data-inline-filter="cap3" aria-pressed="false">III · Gesti (6)</button>
+                      <button type="button" class="regesto-tab" data-inline-filter="cap4" aria-pressed="false">IV · Materia (6)</button>
+                    </div>
+                  </div>
+
+                  <div class="mini-grid-scroll" id="mini-grid-scroll">
+                    <ul id="mini-grid-list" class="mini-inline-grid">
+                      <!-- Populated by app.js with the selected photographs -->
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <p class="sr-only" id="carousel-status" role="status" aria-live="polite"></p>
+
+              <div class="gallery-bottom-row">
+                <span class="gallery-hint tel-hide-sm" id="opere-bottom-hint">Usa le frecce ← → per attraversare le 24 opere · Clicca una foto per scheda e lente</span>
+                <a class="btn-urbex btn-urbex-sm" id="link-galleria-completa" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                  <span>Vedi tutte le 55 opere</span>
+                  <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M6 14 14 6m0 0H7.5M14 6v6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <button type="button" class="btn-urbex btn-urbex-primary btn-urbex-sm" data-goto-floor="3">
+                  <span>Scendi a Hangar 68</span>
+                  <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M10 4v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           FLOOR 3: HANGAR 68 (ENHANCED VOLUMETRIC DUST + FREE REGISTRATION)
+           ==================================================================== -->
+      <section class="floor-scene" data-floor="3" aria-labelledby="f3-title">
+        <div class="room-box">
+          <div class="room-ceiling" aria-hidden="true"></div>
+          <div class="room-floor" aria-hidden="true"></div>
+
+          <div class="room-backwall">
+            <img
+              src="photos/full/DSC_7467.webp"
+              alt=""
+              width="1178"
+              height="1760"
+              loading="lazy"
+              draggable="false"
+              class="room-bg-img pos-center-dim"
+              aria-hidden="true"
+            >
+            <div class="room-vignette-heavy"></div>
+            <div class="hangar-light-beam hangar-beam-primary" aria-hidden="true"></div>
+            <div class="hangar-light-beam hangar-beam-secondary" aria-hidden="true"></div>
+          </div>
+
+          <!-- Dense Volumetric Dust Chamber specific to Hangar 68 -->
+          <canvas id="hangar-dust-canvas" class="hangar-dust-canvas" aria-hidden="true"></canvas>
+
+          <div class="room-content hangar-room-content">
+            <div class="hangar-centered-wrap">
+              <div class="hangar-head-block">
+                <h2 id="f3-title" class="floor-title">HANGAR 68</h2>
+                <p class="hangar-sub">
+                  L’intero corpus di <strong>55 fotografie</strong> è esposto dal vivo in grande formato a Brescia. L’accesso alla mostra è gratuito con registrazione.
+                </p>
+              </div>
+
+              <dl class="urbex-specs urbex-specs-grid">
+                <div class="us-row">
+                  <dt>Date</dt>
+                  <dd>Sabato 13 – Domenica 14 febbraio 2027</dd>
+                </div>
+                <div class="us-row">
+                  <dt>Orari</dt>
+                  <dd>10:00–18:00 · Ingresso gratuito</dd>
+                </div>
+                <div class="us-row">
+                  <dt>Indirizzo</dt>
+                  <dd>Hangar 68 · Via Zara 68, 25124 Brescia</dd>
+                </div>
+                <div class="us-row">
+                  <dt>Contatti</dt>
+                  <dd>
+                    <a href="https://www.instagram.com/urbexvisionary/" target="_blank" rel="noopener noreferrer">@urbexvisionary ↗</a>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="hangar-ctas">
+                <button
+                  type="button"
+                  id="btn-open-register"
+                  class="btn-urbex btn-urbex-primary btn-hangar-register"
+                >
+                  <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3.2 6.5A1.8 1.8 0 0 1 5 4.7h10a1.8 1.8 0 0 1 1.8 1.8v1.6a1.7 1.7 0 0 0 0 3.4v2a1.8 1.8 0 0 1-1.8 1.8H5a1.8 1.8 0 0 1-1.8-1.8v-2a1.7 1.7 0 0 0 0-3.4V6.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+                    <path d="M8.2 4.9v10.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.8 2.2"/>
+                  </svg>
+                  <span>Registrati gratuitamente</span>
+                </button>
+                <a
+                  href="assets/visionary-hangar68-2027.ics"
+                  download="visionary-hangar68-2027.ics"
+                  class="btn-urbex"
+                >
+                  <span><span class="tel-hide-xs">Salva in </span>Calendario</span>
+                </a>
+                <a
+                  href="https://maps.google.com/?q=Hangar+68,+Via+Zara+68,+25124+Brescia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-urbex"
+                >
+                  <span><span class="tel-hide-xs">Apri su </span>Mappe</span>
+                  <svg class="btn-svg-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M6 14 14 6m0 0H7.5M14 6v6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <a
+                  href="assets/urbexvisionary.vcf"
+                  download="urbexvisionary.vcf"
+                  class="btn-urbex"
+                >
+                  <span><span class="tel-hide-xs">Salva </span>Contatto</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Centered 2027 Copyright Footer + Bottom-Right Return-to-Home Icon -->
+            <footer class="hangar-bottom-footer">
+              <p class="hangar-copyright">© 2026 Alessandro Bacciocchi · @urbexvisionary</p>
+              <button
+                type="button"
+                class="btn-return-top"
+                data-goto-floor="0"
+                aria-label="Torna all’inizio: Home"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 5h14M12 19V9m0 0-4.5 4.5M12 9l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3 ARCHITECTURAL FLOOR-SLAB CROSS-SECTIONS (.solaio-slab)
+           ==================================================================== -->
+      <div class="solaio-slab" data-slab="0" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Home</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Primo Solaio</strong>
+          </div>
+          <span class="slab-floor-to">Chi sono ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
+
+      <div class="solaio-slab" data-slab="1" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Chi sono</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Secondo Solaio</strong>
+          </div>
+          <span class="slab-floor-to">Opere ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
+
+      <div class="solaio-slab" data-slab="2" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Opere</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Fondamenta</strong>
+          </div>
+          <span class="slab-floor-to">Hangar 68 ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       PHYSICAL SCROLL RUNWAY WITH FLOOR SNAP TARGETS (4 FLOORS: 0..3)
+       ======================================================================== -->
+  <div class="scroll-runway" id="scroll-runway" aria-hidden="true">
+    <div id="snap-0" class="floor-snap-stop" style="--f: 0"></div>
+    <div id="snap-1" class="floor-snap-stop" style="--f: 1"></div>
+    <div id="snap-2" class="floor-snap-stop" style="--f: 2"></div>
+    <div id="snap-3" class="floor-snap-stop" style="--f: 3"></div>
+  </div>
+
+  <!-- ========================================================================
+       OPTICAL LOUPE (2.6x HIGH-RES MAGNIFIER FOR CORRIDOR & LIGHTBOX)
+       ======================================================================== -->
+  <div id="loupe-toast" class="loupe-toast" aria-live="polite"></div>
+  <div id="optical-loupe" class="optical-loupe" aria-hidden="true">
+    <div id="loupe-glass" class="loupe-glass"></div>
+    <div class="loupe-crosshair"></div>
+    <span class="loupe-zoom-tag">2.6×</span>
+  </div>
+
+  <!-- ========================================================================
+       DIALOG 1: FULL-SCREEN PORTFOLIO GRID (<dialog closedby="any">)
+       ======================================================================== -->
+  <dialog id="regesto-dialog" class="urbex-dialog regesto-modal" closedby="any" aria-labelledby="regesto-modal-title">
+    <div class="ud-shell">
+      <header class="ud-topbar">
+        <div class="ud-title-wrap">
+          <h1 id="regesto-modal-title" class="ud-h1">Le 24 fotografie in selezione</h1>
+          <p class="ud-sub">Selezione dal corpus di 55 · Galleria Buia</p>
+        </div>
+        <button type="button" id="regesto-close" class="sq-arrow-btn" autofocus aria-label="Chiudi elenco opere">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="regesto-toolbar">
+        <div
+          class="regesto-tablist no-scrollbar"
+          role="tablist"
+          aria-label="Filtra le 24 opere"
+          id="regesto-tablist"
+        >
+          <button type="button" role="tab" id="rtab-all" data-filter="all" aria-selected="true" tabindex="0" class="regesto-tab">
+            Tutte (24)
+          </button>
+          <button type="button" role="tab" id="rtab-cap1" data-filter="cap1" aria-selected="false" tabindex="-1" class="regesto-tab">
+            I · Carte (6)
+          </button>
+          <button type="button" role="tab" id="rtab-cap2" data-filter="cap2" aria-selected="false" tabindex="-1" class="regesto-tab">
+            II · Soglie (6)
+          </button>
+          <button type="button" role="tab" id="rtab-cap3" data-filter="cap3" aria-selected="false" tabindex="-1" class="regesto-tab">
+            III · Gesti (6)
+          </button>
+          <button type="button" role="tab" id="rtab-cap4" data-filter="cap4" aria-selected="false" tabindex="-1" class="regesto-tab">
+            IV · Materia (6)
+          </button>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="regesto-panel" aria-labelledby="rtab-all" tabindex="0" class="regesto-body">
+        <ul id="regesto-list" class="regesto-grid-list">
+          <!-- Populated by app.js with the selected photographs -->
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========================================================================
+       DIALOG 2: FULL-SCREEN PHOTOGRAPH LIGHTBOX WITH DESCRIPTION & 2.6x LOUPE
+       ======================================================================== -->
+  <dialog id="lightbox" class="urbex-dialog lightbox-modal" closedby="any" aria-labelledby="lb-title">
+    <div class="ud-shell">
+      <header class="ud-topbar">
+        <span id="lb-plate" class="lb-counter">01 / 24</span>
+        <div class="ud-topbar-actions">
+          <button
+            type="button"
+            id="lb-toggle-loupe"
+            class="hud-btn hud-btn-loupe"
+            aria-pressed="false"
+            aria-label="Attiva lente di ingrandimento sulla fotografia"
+          >
+            <svg class="ctrl-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8.8" cy="8.8" r="5.5" />
+              <path d="M13 13l4.2 4.2" />
+              <path d="M8.8 6.5v4.6M6.5 8.8h4.6" stroke-width="1.45" />
+            </svg>
+            <span>Lente</span>
+          </button>
+          <button type="button" id="lb-close" class="sq-arrow-btn" autofocus aria-label="Chiudi fotografia">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="lb-stage" id="lb-stage">
+        <button type="button" id="lb-prev" class="lb-arrow" aria-label="Fotografia precedente">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M15.5 10h-11m0 0L9 5.5M4.5 10 9 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <figure class="lb-figure">
+          <div class="lb-frame">
+            <img
+              id="lb-img"
+              src="photos/full/DSC_2999.webp"
+              data-full-src="photos/full/DSC_2999.webp"
+              alt="L’Antico Registro"
+              width="1178"
+              height="1760"
+              fetchpriority="low"
+              draggable="false"
+            >
+          </div>
+          <figcaption class="lb-info">
+            <h1 id="lb-title" class="lb-h1">L’Antico Registro</h1>
+            <p id="lb-category" class="lb-cat">Memoria scritta &amp; Archivio</p>
+            <p id="lb-desc" class="lb-prose">
+              Volume contabile, memoria d’archivio sepolta nella polvere, adagiato tra le macerie del tempo sotto un taglio di luce naturale radente.
+            </p>
+            <div class="lb-caption-actions">
+              <button type="button" id="lb-goto-corridor" class="btn-urbex btn-urbex-primary btn-urbex-sm">
+                <span>Raggiungi in galleria</span>
+              </button>
+              <div class="lb-mobile-nav">
+                <button type="button" class="btn-urbex btn-urbex-sm" data-lb-step="-1">← Prec.</button>
+                <button type="button" class="btn-urbex btn-urbex-sm" data-lb-step="1">Succ. →</button>
+              </div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <button type="button" id="lb-next" class="lb-arrow" aria-label="Fotografia successiva">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10h11m0 0L11 5.5m4.5 4.5L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========================================================================
+       DIALOG 3: FREE EXHIBITION REGISTRATION — HANGAR 68 (NETLIFY FORMS)
+       ======================================================================== -->
+  <dialog id="register-dialog" class="urbex-dialog register-modal" closedby="any" aria-labelledby="register-modal-title">
+    <div class="ud-shell">
+      <header class="ud-topbar">
+        <div class="ud-title-wrap">
+          <h1 id="register-modal-title" class="ud-h1">Registrazione gratuita · Hangar 68</h1>
+          <p class="ud-sub">13 – 14 febbraio 2027 · 10:00–18:00 · Via Zara 68, Brescia</p>
+        </div>
+        <button type="button" id="register-close" class="sq-arrow-btn" aria-label="Chiudi modulo di registrazione">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="register-body">
+        <form
+          id="hangar-register-form"
+          name="registrazione-mostra-hangar68"
+          method="POST"
+          action="/"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          class="reg-form"
+        >
+          <input type="hidden" name="form-name" value="registrazione-mostra-hangar68">
+          <input type="hidden" name="subject" id="reg-subject" value="Accredito Hangar 68 · VISIONARY (%{submissionId})">
+          <input type="hidden" name="codice_accredito" id="reg-codice" value="">
+          <input type="hidden" name="numero_persone" id="reg-num-persone" value="1">
+          <p class="sr-only" aria-hidden="true">
+            <label>Non compilare questo campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+          </p>
+
+          <div class="reg-field">
+            <label for="reg-nome">Nome e cognome</label>
+            <input
+              type="text"
+              id="reg-nome"
+              name="nome"
+              required
+              autocomplete="name"
+              placeholder="Es. Giulia Conti"
+            >
+          </div>
+
+          <div class="reg-field">
+            <label for="reg-email">Email per accredito</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="nome@esempio.it"
+            >
+          </div>
+
+          <div class="reg-field-row">
+            <div class="reg-field">
+              <label for="reg-giorno">Giornata di visita</label>
+              <select id="reg-giorno" name="giorno" required>
+                <option value="Sabato 13 febbraio 2027">Sabato 13 febbraio 2027</option>
+                <option value="Domenica 14 febbraio 2027">Domenica 14 febbraio 2027</option>
+                <option value="Entrambe le giornate (13–14 febbraio)">Entrambe le giornate (13–14 feb)</option>
+              </select>
+            </div>
+
+            <div class="reg-field">
+              <label for="reg-partecipanti">Partecipanti</label>
+              <select id="reg-partecipanti" name="partecipanti">
+                <option value="1 persona">1 persona</option>
+                <option value="2 persone">2 persone</option>
+                <option value="3 persone">3 persone</option>
+                <option value="4 persone">4 persone</option>
+                <option value="Gruppo (5+ persone)">Gruppo (5+ persone)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="reg-field">
+            <label for="reg-note">Note o fascia oraria indicativa <span class="reg-opt">(opzionale)</span></label>
+            <input
+              type="text"
+              id="reg-note"
+              name="note"
+              placeholder="Es. Mattina ore 11:00"
+            >
+          </div>
+
+          <p id="reg-error-msg" class="reg-error-msg" role="alert" hidden></p>
+
+          <div class="reg-form-footer">
+            <p class="reg-free-note">Ingresso gratuito · Nessun pagamento richiesto.</p>
+            <button type="submit" id="reg-submit-btn" class="btn-urbex btn-urbex-primary reg-submit-btn">
+              <span>Conferma registrazione gratuita</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- CONFIRMED FREE EXHIBITION PASS -->
+        <div id="reg-confirmation" class="reg-confirmation" hidden aria-live="polite">
+          <div class="reg-pass-card">
+            <div class="reg-pass-top">
+              <span class="reg-pass-badge">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="m4.5 10.5 3.6 3.6 7.4-7.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Accredito gratuito confermato</span>
+              </span>
+              <span id="pass-ref-code" class="reg-pass-code">H68-2027</span>
+            </div>
+
+            <p id="pass-holder-name" class="reg-pass-holder">Ospite accreditato</p>
+
+            <dl class="reg-pass-details">
+              <div>
+                <dt>Data scelta</dt>
+                <dd id="pass-date-val">Sabato 13 febbraio 2027</dd>
+              </div>
+              <div>
+                <dt>Accesso</dt>
+                <dd id="pass-guests-val">1 persona · Gratuito</dd>
+              </div>
+              <div>
+                <dt>Sede &amp; Orari</dt>
+                <dd>Hangar 68 · Via Zara 68, Brescia · 10:00–18:00</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="reg-confirm-actions">
+            <a
+              href="assets/visionary-hangar68-2027.ics"
+              download="visionary-hangar68-2027.ics"
+              class="btn-urbex btn-urbex-primary btn-urbex-sm"
+            >
+              <span>Salva in Calendario (.ics)</span>
+            </a>
+            <button type="button" id="reg-reset-btn" class="btn-urbex btn-urbex-sm">
+              <span>Nuova registrazione</span>
+            </button>
+            <button type="button" id="reg-done-btn" class="btn-urbex btn-urbex-sm">
+              <span>Chiudi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

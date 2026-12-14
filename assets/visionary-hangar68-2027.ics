@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//URBEXVISIONARY//VISIONARY Oltre la Polvere//IT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:visionary-oltre-la-polvere-2027-d1@urbexvisionary.netlify.app
+DTSTAMP:20261126T180000Z
+DTSTART;TZID=Europe/Rome:20270213T100000
+DTEND;TZID=Europe/Rome:20270213T180000
+SUMMARY:Mostra Fotografica «VISIONARY – Oltre la Polvere» (Sabato)
+LOCATION:Hangar 68\, Via Zara 68\, 25124 Brescia
+DESCRIPTION:Mostra fotografica monografica di Alessandro Bacciocchi (@urbexvisionary). 55 tavole scattate a luce naturale con Nikon D80. Ingresso libero (10:00–18:00). Portfolio: https://ale03032.github.io/urbexvisionary/
+URL:https://ale03032.github.io/urbexvisionary/
+END:VEVENT
+BEGIN:VEVENT
+UID:visionary-oltre-la-polvere-2027-d2@urbexvisionary.netlify.app
+DTSTAMP:20261126T180000Z
+DTSTART;TZID=Europe/Rome:20270214T100000
+DTEND;TZID=Europe/Rome:20270214T180000
+SUMMARY:Mostra Fotografica «VISIONARY – Oltre la Polvere» (Domenica)
+LOCATION:Hangar 68\, Via Zara 68\, 25124 Brescia
+DESCRIPTION:Mostra fotografica monografica di Alessandro Bacciocchi (@urbexvisionary). 55 tavole scattate a luce naturale con Nikon D80. Ingresso libero (10:00–18:00). Portfolio: https://ale03032.github.io/urbexvisionary/
+URL:https://ale03032.github.io/urbexvisionary/
+END:VEVENT
+END:VCALENDAR
