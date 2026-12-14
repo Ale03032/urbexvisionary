@@ -50,6 +50,10 @@
   let currentCam = 0;
   let camVelocity = 0;
   let animRaf = 0;
+  let lastInterFloorScrollMs = 0;
+  let isUserPointerScroll = false;
+  let scrollSettleTimer = 0;
+  let programmaticScrollUntilMs = 0;
 
   // Hooks notified whenever building floor camera moves
   let onFloorCameraUpdated = () => {};
@@ -58,11 +62,29 @@
     return cameraViewport?.clientHeight || window.innerHeight || 900;
   }
 
-  function computeTargetCam() {
-    const vh = getStableViewportHeight();
+  function getFloorScrollPositions() {
+    const vh = window.innerHeight || getStableViewportHeight();
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-    const raw = (window.scrollY / maxScroll) * MAX_FLOOR;
-    return Math.max(0, Math.min(MAX_FLOOR, raw));
+    if (snapStops.length === MAX_FLOOR + 1) {
+      return snapStops.map((stop) => Math.min(maxScroll, stop.offsetTop));
+    }
+    return Array.from({ length: MAX_FLOOR + 1 }, (_, i) => Math.round((i / MAX_FLOOR) * maxScroll));
+  }
+
+  function computeTargetCam() {
+    const stops = getFloorScrollPositions();
+    const y = window.scrollY;
+    if (y <= stops[0]) return 0;
+    if (y >= stops[MAX_FLOOR]) return MAX_FLOOR;
+    for (let i = 0; i < MAX_FLOOR; i++) {
+      const a = stops[i];
+      const b = stops[i + 1];
+      if (y <= b) {
+        const span = Math.max(1, b - a);
+        return i + (y - a) / span;
+      }
+    }
+    return MAX_FLOOR;
   }
 
   function applyCameraTransform(cam) {
@@ -70,6 +92,7 @@
     const slabRatio = 0.28;
     const floorPitch = vh * (1 + slabRatio);
     const slabHeightPx = Math.round(vh * slabRatio);
+    const nearestFloor = Math.max(0, Math.min(MAX_FLOOR, Math.round(cam)));
 
     for (const scene of floorScenes) {
       const f = Number(scene.getAttribute('data-floor')) || 0;
@@ -83,7 +106,7 @@
       }
 
       scene.style.visibility = 'visible';
-      scene.style.pointerEvents = absRel < 0.45 ? 'auto' : 'none';
+      scene.style.pointerEvents = f === nearestFloor ? 'auto' : 'none';
 
       const yPx = rel * floorPitch;
       const zPx = prefersReduced ? 0 : -Math.pow(absRel, 1.25) * 165;
@@ -113,8 +136,6 @@
       const zSlab = prefersReduced ? 0 : 48;
       slab.style.transform = `translate3d(0, ${slabTopY.toFixed(1)}px, ${zSlab}px)`;
     }
-
-    const nearestFloor = Math.max(0, Math.min(MAX_FLOOR, Math.round(cam)));
 
     palStories.forEach((st, idx) => {
       st.classList.toggle('is-active', idx === nearestFloor);
@@ -159,6 +180,9 @@
 
   function requestCameraUpdate() {
     targetCam = computeTargetCam();
+    if (Math.abs(targetCam - 2) > 0.08 && performance.now() >= programmaticScrollUntilMs) {
+      lastInterFloorScrollMs = performance.now();
+    }
     if (!animRaf) {
       animRaf = requestAnimationFrame(tickCamera);
     }
@@ -166,12 +190,26 @@
 
   function scrollToFloor(floorIndex, forceInstant = false) {
     const targetIdx = Math.max(0, Math.min(MAX_FLOOR, Number(floorIndex) || 0));
-    const stop = snapStops[targetIdx];
-    if (stop) {
+    const stops = getFloorScrollPositions();
+    const top = stops[targetIdx];
+    if (typeof top === 'number') {
+      if (targetIdx === 2) lastInterFloorScrollMs = 0;
+      programmaticScrollUntilMs = performance.now() + 900;
       window.scrollTo({
-        top: stop.offsetTop,
+        top,
         behavior: prefersReduced || forceInstant ? 'auto' : 'smooth',
       });
+    }
+  }
+
+  function settleFloorAlignmentIfStranded() {
+    if (isUserPointerScroll || performance.now() < programmaticScrollUntilMs) return;
+    const cam = computeTargetCam();
+    const nearest = Math.round(cam);
+    const dist = Math.abs(cam - nearest);
+    // Avoid landing stranded over a concrete slab transition band (0.34..0.66)
+    if (dist > 0.34 && dist < 0.66) {
+      scrollToFloor(nearest);
     }
   }
 
@@ -181,7 +219,24 @@
     applyCameraTransform(currentCam);
   };
 
-  window.addEventListener('scroll', requestCameraUpdate, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') isUserPointerScroll = true;
+  }, { passive: true });
+  window.addEventListener('pointerup', () => { isUserPointerScroll = false; }, { passive: true });
+  window.addEventListener('pointercancel', () => { isUserPointerScroll = false; }, { passive: true });
+
+  window.addEventListener('scroll', () => {
+    requestCameraUpdate();
+    if (!('onscrollend' in window)) {
+      clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = window.setTimeout(settleFloorAlignmentIfStranded, 220);
+    }
+  }, { passive: true });
+
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', settleFloorAlignmentIfStranded, { passive: true });
+  }
+
   window.addEventListener('resize', () => {
     currentCam = computeTargetCam();
     applyCameraTransform(currentCam);
@@ -191,7 +246,11 @@
     const gotoBtn = e.target.closest('[data-goto-floor]');
     if (!gotoBtn) return;
     e.preventDefault();
-    scrollToFloor(gotoBtn.getAttribute('data-goto-floor'));
+    const targetFloor = Number(gotoBtn.getAttribute('data-goto-floor')) || 0;
+    scrollToFloor(targetFloor);
+    if (gotoBtn.classList.contains('skip-link') && targetFloor === 2) {
+      miniCorridorPane?.focus({ preventScroll: true });
+    }
   });
 
   /* ==========================================================================
@@ -374,7 +433,8 @@
       stageH = Math.max(280, Math.round(window.innerHeight * 0.6));
     }
 
-    const plateH = Math.round(clamp((stageH - 82) * 0.84, 148, 430));
+    const hudReserve = stageW < 640 ? 118 : 82;
+    const plateH = Math.round(clamp((stageH - hudReserve) * 0.84, 148, 430));
     if (miniCorridorPane) {
       miniCorridorPane.style.setProperty('--mini-plate-h', `${plateH}px`);
     }
@@ -622,9 +682,13 @@
       const pad = String(workNum).padStart(2, '0');
       const readout = `${pad} / ${works.length}`;
       if (readout !== lastMiniReadout) {
+        const hadReadout = lastMiniReadout !== '';
         lastMiniReadout = readout;
         if (miniReadoutEl) miniReadoutEl.textContent = readout;
         if (miniProgressRail) miniProgressRail.setAttribute('aria-valuenow', String(workNum));
+        if (hadReadout && carouselStatus) {
+          carouselStatus.textContent = `Opera ${workNum} di ${works.length}: ${formatTitleCase(activeSt.work.title)}`;
+        }
       }
 
       if (activeSt.chapter !== lastMiniChapter) {
@@ -756,8 +820,95 @@
       }
     }, { passive: true });
 
-    // Nota: nessun listener 'wheel' sulla galleria. La rotella scorre sempre la pagina;
-    // le foto si cambiano solo con frecce ← →, pulsanti, scrubber, trascinamento o swipe.
+    // Wheel / trackpad scrolling along the Z-axis gallery with boundary handoff to adjacent floors
+    let wheelSettleTimer = 0;
+    let wheelStartIdx = 0;
+    let wheelNetDelta = 0;
+    let wheelActive = false;
+    let lastBoundaryWheelMs = 0;
+    let lastWheelBoundarySide = 0;
+
+    miniCorridorPane.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return;
+      if (miniViewMode !== 'corridor' || !miniStations.length) return;
+      if (lightbox?.open || regestoDialog?.open || registerDialog?.open) return;
+
+      const cam = computeTargetCam();
+      if (Math.abs(cam - 2) > 0.16) return;
+
+      const modeScale = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1;
+      const dx = e.deltaX * modeScale;
+      const dy = e.deltaY * modeScale;
+      const isHorizontal = Math.abs(dx) > Math.abs(dy);
+      const delta = isHorizontal ? dx : dy;
+      if (Math.abs(delta) < 0.5) return;
+
+      const now = performance.now();
+      if (!isHorizontal && now - lastInterFloorScrollMs < 320) {
+        return;
+      }
+
+      const atStart = targetMiniZ <= 1;
+      const atEnd = targetMiniZ >= MAX_MINI_Z - 1;
+
+      if (!isHorizontal) {
+        if (delta < 0 && atStart) {
+          if (lastWheelBoundarySide === -1 && now - lastBoundaryWheelMs < 280) {
+            lastBoundaryWheelMs = now;
+            e.preventDefault();
+            return;
+          }
+          lastWheelBoundarySide = 0;
+          return;
+        }
+        if (delta > 0 && atEnd) {
+          if (lastWheelBoundarySide === 1 && now - lastBoundaryWheelMs < 280) {
+            lastBoundaryWheelMs = now;
+            e.preventDefault();
+            return;
+          }
+          lastWheelBoundarySide = 0;
+          return;
+        }
+      }
+
+      e.preventDefault();
+
+      if (Math.abs(cam - 2) > 0.015) {
+        scrollToFloor(2, prefersReduced);
+      }
+
+      if (!wheelActive) {
+        wheelActive = true;
+        wheelStartIdx = Math.round(targetMiniZ / MINI_STEP_Z);
+        wheelNetDelta = 0;
+      }
+      wheelNetDelta += delta;
+
+      const nextZ = clamp(targetMiniZ + delta * 6.5, 0, MAX_MINI_Z);
+      if (nextZ <= 1 && delta < 0) {
+        lastWheelBoundarySide = -1;
+        lastBoundaryWheelMs = now;
+      } else if (nextZ >= MAX_MINI_Z - 1 && delta > 0) {
+        lastWheelBoundarySide = 1;
+        lastBoundaryWheelMs = now;
+      } else {
+        lastWheelBoundarySide = 0;
+      }
+
+      setMiniTargetZ(nextZ, false);
+
+      clearTimeout(wheelSettleTimer);
+      wheelSettleTimer = window.setTimeout(() => {
+        wheelActive = false;
+        let snapIdx = Math.round(targetMiniZ / MINI_STEP_Z);
+        if (snapIdx === wheelStartIdx && Math.abs(wheelNetDelta) >= 24) {
+          snapIdx = clamp(wheelStartIdx + Math.sign(wheelNetDelta), 0, miniStations.length - 1);
+        }
+        setMiniTargetZ(snapIdx * MINI_STEP_Z, false);
+        wheelNetDelta = 0;
+      }, 150);
+    }, { passive: false });
 
     // Desktop drag & touch horizontal swipe along Z
     let isDraggingCorridor = false;
@@ -765,6 +916,8 @@
     let dragStartX = 0;
     let dragStartY = 0;
     let dragStartZ = 0;
+    let dragStartIdx = 0;
+    let lastDragShift = 0;
 
     miniCorridorPane.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.mini-corridor-hud')) return;
@@ -775,6 +928,8 @@
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       dragStartZ = targetMiniZ;
+      dragStartIdx = Math.round(targetMiniZ / MINI_STEP_Z);
+      lastDragShift = 0;
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -783,7 +938,7 @@
       const dy = e.clientY - dragStartY;
 
       if (e.pointerType === 'touch') {
-        // On touch, horizontal swipe traverses the 55-work corridor; vertical swipe scrolls floors
+        // On touch, horizontal swipe traverses the 24-work corridor; vertical swipe scrolls floors
         if (!dragMoved) {
           if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
             isDraggingCorridor = false;
@@ -794,7 +949,8 @@
           }
         }
         if (dragMoved) {
-          setMiniTargetZ(dragStartZ - dx * 3.1, false);
+          lastDragShift = -dx;
+          setMiniTargetZ(dragStartZ - dx * 3.8, false);
         }
       } else {
         const dist = Math.hypot(dx, dy);
@@ -804,7 +960,8 @@
         }
         if (dragMoved) {
           const dominant = Math.abs(dx) >= Math.abs(dy) ? -dx : -dy;
-          setMiniTargetZ(dragStartZ + dominant * 2.6, false);
+          lastDragShift = dominant;
+          setMiniTargetZ(dragStartZ + dominant * 2.8, false);
         }
       }
     }, { passive: true });
@@ -814,6 +971,11 @@
       isDraggingCorridor = false;
       miniCorridorPane.classList.remove('is-dragging');
       if (dragMoved) {
+        let snapIdx = Math.round(targetMiniZ / MINI_STEP_Z);
+        if (snapIdx === dragStartIdx && Math.abs(lastDragShift) >= 42) {
+          snapIdx = clamp(dragStartIdx + Math.sign(lastDragShift), 0, miniStations.length - 1);
+        }
+        setMiniTargetZ(snapIdx * MINI_STEP_Z, false);
         setTimeout(() => { dragMoved = false; }, 45);
       }
     };
@@ -980,7 +1142,7 @@
 
     if (opereBottomHint) {
       opereBottomHint.textContent = isCorridor
-        ? `Usa le frecce ← → per attraversare le ${works.length} opere · Clicca una foto per scheda e lente`
+        ? `Scorri con rotella, frecce ← → o trascina per attraversare le ${works.length} opere · Clicca una foto per scheda e lente`
         : `Visione in griglia delle ${works.length} opere · Filtra per capitolo o clicca una fotografia per aprirla`;
     }
 
@@ -1907,13 +2069,14 @@
     });
   }
 
-  // Global keyboard shortcuts (L for 2.6x Loupe, J/K for corridor step on Floor 2)
+  // Global keyboard shortcuts (L for 2.6x Loupe, ArrowLeft/ArrowRight & J/K for corridor on Floor 2)
   window.addEventListener('keydown', (e) => {
-    const tag = e.target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const target = e.composedPath ? e.composedPath()[0] : e.target;
+    if (target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
 
     if (e.key === 'l' || e.key === 'L') {
-      if (Math.abs(currentCam - 2) < 0.45 || (lightbox && lightbox.open)) {
+      if (Math.abs(currentCam - 2) < 0.48 || (lightbox && lightbox.open)) {
         setLoupeEnabled(!loupeEnabled);
       }
       return;
@@ -1921,10 +2084,12 @@
 
     if (lightbox?.open || regestoDialog?.open || registerDialog?.open) return;
 
-    if (Math.abs(currentCam - 2) < 0.38 && miniViewMode === 'corridor') {
-      if (e.key === 'j' || e.key === 'J') {
+    if (Math.abs(currentCam - 2) < 0.45 && miniViewMode === 'corridor') {
+      if (e.key === 'ArrowRight' || e.key === 'j' || e.key === 'J') {
+        if (e.key === 'ArrowRight') e.preventDefault();
         stepMiniCorridorBy(1);
-      } else if (e.key === 'k' || e.key === 'K') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'k' || e.key === 'K') {
+        if (e.key === 'ArrowLeft') e.preventDefault();
         stepMiniCorridorBy(-1);
       }
     }

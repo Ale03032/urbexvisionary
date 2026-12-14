@@ -167,7 +167,8 @@ ul, ol {
 .scroll-runway {
   position: relative;
   width: 100%;
-  height: calc(100svh + 3 * var(--stride));
+  height: calc(100vh + 3 * var(--stride));
+  height: calc(100lvh + 3 * var(--stride));
   pointer-events: none;
   z-index: 0;
 }
@@ -526,6 +527,7 @@ ul, ol {
   background: var(--nero-deep);
   perspective: 1100px;
   perspective-origin: 52% 50%;
+  pointer-events: none;
 }
 
 .dust-canvas {
@@ -541,6 +543,7 @@ ul, ol {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
 
 .floor-scene {
@@ -599,6 +602,7 @@ ul, ol {
   position: absolute;
   inset: -8%;
   z-index: 1;
+  pointer-events: none;
   will-change: transform;
 }
 
@@ -1623,14 +1627,8 @@ body.loupe-dragging #lb-img {
     padding: 0.65rem 0.7rem 0.45rem;
   }
 
-  .mini-jumps {
-    padding-right: 14px;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
-  }
-
   .mini-jump-pill {
-    padding: 0 0.54rem;
+    padding: 0 0.56rem;
     font-size: 11.5px;
   }
 
@@ -1645,6 +1643,47 @@ body.loupe-dragging #lb-img {
 
   #link-galleria-completa {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .mini-z-station {
+    top: 41%;
+  }
+
+  .mini-hud-row {
+    flex-wrap: wrap;
+    gap: 0.42rem 0.5rem;
+  }
+
+  .mini-jumps {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mini-step-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .mini-step-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .mini-grid-filters,
+  .regesto-tablist {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 0.35rem;
+  }
+
+  .mini-grid-filters .regesto-tab,
+  .regesto-tablist .regesto-tab {
+    padding: 0.38rem 0.72rem;
+    font-size: 12px;
   }
 }
 
@@ -1824,7 +1863,7 @@ body.loupe-dragging #lb-img {
 
 @media (max-width: 900px) {
   .hangar-room-content {
-    overflow-y: hidden;
+    overflow-y: auto;
   }
 
   .hangar-sub {
