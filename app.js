@@ -1773,27 +1773,41 @@
     }
   }
 
-  /* 5B. Free Exhibition Registration — Hangar 68 (Google Form Link or Honest Notice Dialog) */
+  /* 5B. Free Exhibition Registration — On-Site Modal with Native POST to Google Forms */
   const btnOpenRegister = document.getElementById('btn-open-register');
   const btnCloseRegister = document.getElementById('register-close');
   const regDoneBtn = document.getElementById('reg-done-btn');
-  const googleFormUrl = typeof window.HANGAR68_GOOGLE_FORM_URL === 'string'
-    ? window.HANGAR68_GOOGLE_FORM_URL.trim()
-    : '';
+  const regResetBtn = document.getElementById('reg-reset-btn');
+  const regForm = document.getElementById('hangar-register-form');
+  const regAfterSubmit = document.getElementById('reg-after-submit');
 
   if (btnOpenRegister) {
-    if (googleFormUrl) {
-      btnOpenRegister.setAttribute('href', googleFormUrl);
-      btnOpenRegister.setAttribute('target', '_blank');
-      btnOpenRegister.setAttribute('rel', 'noopener noreferrer');
-    } else {
-      btnOpenRegister.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (!registerDialog) return;
-        registerDialog.removeAttribute('data-closing');
-        if (!registerDialog.open) registerDialog.showModal();
-      });
-    }
+    btnOpenRegister.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!registerDialog) return;
+      registerDialog.removeAttribute('data-closing');
+      if (!registerDialog.open) registerDialog.showModal();
+    });
+  }
+
+  if (regForm && regAfterSubmit) {
+    // Allow 100% native HTML <form method="POST" target="_blank"> submission to Google Forms /formResponse
+    // so Google records the registration automatically and renders its official confirmation in the new tab.
+    regForm.addEventListener('submit', () => {
+      window.setTimeout(() => {
+        regForm.hidden = true;
+        regAfterSubmit.hidden = false;
+      }, 120);
+    });
+  }
+
+  if (regResetBtn && regForm && regAfterSubmit) {
+    regResetBtn.addEventListener('click', () => {
+      regForm.reset();
+      regAfterSubmit.hidden = true;
+      regForm.hidden = false;
+      document.getElementById('reg-nome')?.focus();
+    });
   }
 
   if (btnCloseRegister && registerDialog) {

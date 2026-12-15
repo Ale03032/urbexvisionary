@@ -552,10 +552,8 @@
               </dl>
 
               <div class="hangar-ctas">
-                <a
-                  href="https://docs.google.com/forms/d/e/1FAIpQLSdiGIiEikvpallH9yCjGf-fpxpKbnXz8LR8vCr5F7H0q9Sq9A/viewform"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
                   id="btn-open-register"
                   class="btn-urbex btn-urbex-primary btn-hangar-register"
                 >
@@ -564,7 +562,7 @@
                     <path d="M8.2 4.9v10.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.8 2.2"/>
                   </svg>
                   <span>Registrati gratuitamente</span>
-                </a>
+                </button>
                 <a
                   href="assets/visionary-hangar68-2027.ics"
                   download="visionary-hangar68-2027.ics"
@@ -715,7 +713,7 @@
   </dialog>
 
   <!-- ========================================================================
-       DIALOG 2: EXHIBITION REGISTRATION INFO — HANGAR 68 (SHOWN ONLY UNTIL GOOGLE FORM URL IS SET)
+       DIALOG 2: FREE EXHIBITION REGISTRATION — DIRECT NATIVE POST TO GOOGLE FORMS
        ======================================================================== -->
   <dialog id="register-dialog" class="urbex-dialog register-modal" closedby="any" aria-labelledby="register-modal-title">
     <div class="ud-shell">
@@ -724,7 +722,7 @@
           <h1 id="register-modal-title" class="ud-h1">Registrazione gratuita · Hangar 68</h1>
           <p class="ud-sub">13 – 14 febbraio 2027 · 10:00–18:00 · Via Zara 68, Brescia</p>
         </div>
-        <button type="button" id="register-close" class="sq-arrow-btn" aria-label="Chiudi finestra di registrazione">
+        <button type="button" id="register-close" class="sq-arrow-btn" aria-label="Chiudi modulo di registrazione">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
@@ -732,34 +730,101 @@
       </header>
 
       <div class="register-body">
-        <div class="reg-notice-card">
+        <form
+          id="hangar-register-form"
+          method="POST"
+          action="https://docs.google.com/forms/d/e/1FAIpQLSdiGIiEikvpallH9yCjGf-fpxpKbnXz8LR8vCr5F7H0q9Sq9A/formResponse"
+          target="_blank"
+          accept-charset="UTF-8"
+          class="reg-form"
+        >
+          <div class="reg-field">
+            <label for="reg-nome">Nome e cognome</label>
+            <input
+              type="text"
+              id="reg-nome"
+              name="entry.1741595874"
+              required
+              autocomplete="name"
+              placeholder="Es. Giulia Conti"
+            >
+          </div>
+
+          <div class="reg-field">
+            <label for="reg-email">Email per accredito</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="entry.110970623"
+              required
+              autocomplete="email"
+              placeholder="nome@esempio.it"
+            >
+          </div>
+
+          <div class="reg-field-row">
+            <div class="reg-field">
+              <label for="reg-giorno">Giornata di visita</label>
+              <select id="reg-giorno" name="entry.1874454096" required>
+                <option value="Sabato 13 febbraio 2027">Sabato 13 febbraio 2027</option>
+                <option value="Domenica 14 febbraio 2027">Domenica 14 febbraio 2027</option>
+                <option value="Entrambe le giornate (13–14 febbraio 2027)">Entrambe le giornate (13–14 feb)</option>
+              </select>
+            </div>
+
+            <div class="reg-field">
+              <label for="reg-partecipanti">Partecipanti</label>
+              <select id="reg-partecipanti" name="entry.193660501" required>
+                <option value="1 persona">1 persona</option>
+                <option value="2 persone">2 persone</option>
+                <option value="3 persone">3 persone</option>
+                <option value="4 persone">4 persone</option>
+                <option value="Gruppo (5+ persone)">Gruppo (5+ persone)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="reg-privacy-check" for="reg-privacy">
+            <input
+              type="checkbox"
+              id="reg-privacy"
+              name="entry.801824411"
+              value="Ho letto l’informativa: i dati inseriti (nome ed email) sono raccolti da Alessandro Bacciocchi (titolare del trattamento) e utilizzati esclusivamente per gestire l’accredito gratuito e inviare eventuali comunicazioni organizzative sulla mostra a Hangar 68, senza cessione a terzi."
+              required
+            >
+            <span>
+              <strong>Informativa privacy:</strong> ho letto l’informativa e acconsento al trattamento dei dati inseriti (nome ed email) da parte di Alessandro Bacciocchi tramite Google Moduli, esclusivamente per l’accredito gratuito e comunicazioni organizzative sulla mostra a Hangar 68, senza cessione a terzi.
+            </span>
+          </label>
+
+          <div class="reg-form-footer">
+            <button type="submit" id="reg-submit-btn" class="btn-urbex btn-urbex-primary reg-submit-btn">
+              <span>Conferma e registra su Google Moduli ↗</span>
+            </button>
+            <p class="reg-direct-fallback">
+              Ingresso gratuito · All’invio si aprirà la conferma ufficiale di Google Moduli (<a href="https://docs.google.com/forms/d/e/1FAIpQLSdiGIiEikvpallH9yCjGf-fpxpKbnXz8LR8vCr5F7H0q9Sq9A/viewform" target="_blank" rel="noopener noreferrer">apri il modulo vuoto ↗</a>).
+            </p>
+          </div>
+        </form>
+
+        <div id="reg-after-submit" class="reg-notice-card" hidden aria-live="polite">
           <p class="reg-notice-lead">
-            Il modulo Google per l’accredito gratuito online sarà attivo a breve su questa pagina.
+            Invio aperto su Google Moduli
           </p>
           <p class="reg-notice-prose">
-            L’ingresso alla mostra è gratuito. Se desideri prenotare fin d’ora il tuo accesso o ricevere comunicazione all’apertura delle iscrizioni, puoi scrivere direttamente a <strong>@urbexvisionary</strong> oppure salvare subito le date in calendario.
+            I tuoi dati sono stati inviati a Google Moduli nella nuova scheda appena aperta: verifica lì il messaggio ufficiale di conferma della registrazione per <strong>Hangar 68</strong>.
           </p>
-
-          <p class="reg-privacy-box">
-            <strong>Informativa privacy:</strong> all’apertura del modulo, i dati raccolti (nome ed email) saranno ricevuti da Alessandro Bacciocchi tramite Google Moduli e utilizzati esclusivamente per l’accredito gratuito e comunicazioni organizzative sulla mostra a Hangar 68, senza cessione a terzi.
-          </p>
-
           <div class="reg-confirm-actions">
-            <a
-              href="https://www.instagram.com/urbexvisionary/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-urbex btn-urbex-primary btn-urbex-sm"
-            >
-              <span>Scrivi a @urbexvisionary ↗</span>
-            </a>
             <a
               href="assets/visionary-hangar68-2027.ics"
               download="visionary-hangar68-2027.ics"
-              class="btn-urbex btn-urbex-sm"
+              class="btn-urbex btn-urbex-primary btn-urbex-sm"
             >
               <span>Salva in Calendario (.ics)</span>
             </a>
+            <button type="button" id="reg-reset-btn" class="btn-urbex btn-urbex-sm">
+              <span>Compila di nuovo</span>
+            </button>
             <button type="button" id="reg-done-btn" class="btn-urbex btn-urbex-sm">
               <span>Chiudi</span>
             </button>

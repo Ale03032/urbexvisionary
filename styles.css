@@ -2500,7 +2500,7 @@ dialog.urbex-dialog[open][data-closing] {
 }
 
 /* ==========================================================================
-   EXHIBITION REGISTRATION NOTICE MODAL — HANGAR 68 (<dialog#register-dialog>)
+   EXHIBITION REGISTRATION MODAL — HANGAR 68 (<dialog#register-dialog>)
    ========================================================================== */
 dialog.register-modal {
   width: min(94vw, 560px);
@@ -2513,6 +2513,119 @@ dialog.register-modal {
   padding: 0.35rem 1.4rem 1.45rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(196, 181, 146, 0.35) transparent;
+}
+
+.reg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.reg-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .reg-field-row {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+}
+
+.reg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.reg-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--avorio);
+}
+
+.reg-field input,
+.reg-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.95rem;
+  border-radius: 11px;
+  border: 1px solid rgba(239, 232, 216, 0.18);
+  background-color: #08080a;
+  color: var(--avorio);
+  font-size: 1rem;
+  color-scheme: dark;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.reg-field input::placeholder {
+  color: rgba(239, 232, 216, 0.52);
+}
+
+.reg-field input:hover,
+.reg-field select:hover {
+  border-color: rgba(196, 181, 146, 0.44);
+}
+
+.reg-field input:focus,
+.reg-field select:focus {
+  border-color: var(--ocra);
+  background-color: #0b0b0e;
+}
+
+.reg-privacy-check {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: #08080a;
+  border: 1px solid rgba(196, 181, 146, 0.22);
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: rgba(239, 232, 216, 0.82);
+  cursor: pointer;
+}
+
+.reg-privacy-check input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0.15rem 0 0;
+  accent-color: var(--ocra);
+  cursor: pointer;
+}
+
+.reg-privacy-check strong {
+  color: var(--ocra);
+  font-weight: 600;
+}
+
+.reg-form-footer {
+  margin-top: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.reg-submit-btn {
+  width: 100%;
+}
+
+.reg-direct-fallback {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: rgba(239, 232, 216, 0.72);
+  text-align: center;
+}
+
+.reg-direct-fallback a {
+  color: var(--ocra);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .reg-notice-card {
@@ -2536,21 +2649,6 @@ dialog.register-modal {
 
 .reg-notice-prose strong {
   color: var(--avorio);
-  font-weight: 600;
-}
-
-.reg-privacy-box {
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
-  background: #08080a;
-  border: 1px solid rgba(196, 181, 146, 0.22);
-  font-size: 0.9rem;
-  line-height: 1.54;
-  color: rgba(239, 232, 216, 0.78);
-}
-
-.reg-privacy-box strong {
-  color: var(--ocra);
   font-weight: 600;
 }
 
