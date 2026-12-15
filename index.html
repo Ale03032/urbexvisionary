@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="text-scale" content="scale">
   <title>VISIONARY · Oltre la Polvere · Portfolio fotografico di Alessandro Bacciocchi</title>
   <meta name="description" content="Portfolio fotografico di Alessandro Bacciocchi (@urbexvisionary): Galleria Buia interattiva con una selezione di 24 opere, visione in griglia e registrazione gratuita alla mostra a Hangar 68, Brescia.">
   <meta name="theme-color" content="#0b0b0c">
@@ -27,7 +28,7 @@
     </a>
 
     <nav class="pov-actions" aria-label="Sezioni principali">
-      <button type="button" class="hud-btn tel-hide-xs" data-goto-floor="1">
+      <button type="button" class="hud-btn" data-goto-floor="1">
         <span>Chi sono</span>
       </button>
       <button type="button" class="hud-btn" data-goto-floor="2">
@@ -191,6 +192,20 @@
         </div>
       </section>
 
+      <!-- Primo Solaio: Home -> Chi sono -->
+      <div class="solaio-slab" data-slab="0" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Home</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Primo Solaio</strong>
+          </div>
+          <span class="slab-floor-to">Chi sono ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
+
       <!-- ====================================================================
            FLOOR 1: CHI SONO
            ==================================================================== -->
@@ -225,7 +240,7 @@
                   Fotografo e visual designer, avvio il progetto di ricerca <strong>Visionary</strong> nel gennaio 2025 percorrendo oltre <strong>1.800 chilometri attraverso sette regioni italiane</strong> per documentare opifici dismessi, archivi dimenticati e dimore storiche in stato di abbandono.
                 </p>
 
-                <p class="about-body about-hide-xs">
+                <p class="about-body">
                   Lontano dalle consuete panoramiche spettacolari di grandi sale vuote, la mia ricerca isola il singolo dettaglio rimasto fermo sul posto: un registro contabile coperto di polvere, una chiave numerata, un velluto consunto. Ogni scatto nasce su treppiede con <strong>reflex Nikon D80</strong> e sola luce naturale radente, senza alcuna messa in scena.
                 </p>
 
@@ -265,6 +280,20 @@
           </div>
         </div>
       </section>
+
+      <!-- Secondo Solaio: Chi sono -> Opere -->
+      <div class="solaio-slab" data-slab="1" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Chi sono</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Secondo Solaio</strong>
+          </div>
+          <span class="slab-floor-to">Opere ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
 
       <!-- ====================================================================
            FLOOR 2: OPERE (MINIATURE GALLERIA BUIA + 24-WORK GRID VIEW)
@@ -347,18 +376,6 @@
                       <path d="M8.8 6.5v4.6M6.5 8.8h4.6" stroke-width="1.45" />
                     </svg>
                     <span class="tel-hide-sm">Lente</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="sq-arrow-btn"
-                    id="btn-inline-regesto"
-                    aria-label="Apri griglia delle 24 opere a schermo intero"
-                    title="Griglia a schermo intero"
-                  >
-                    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path d="M12.5 3.5h4v4M16.5 3.5l-5 5M7.5 16.5h-4v-4M3.5 16.5l5-5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
                   </button>
                 </div>
               </div>
@@ -463,6 +480,20 @@
         </div>
       </section>
 
+      <!-- Fondamenta: Opere -> Hangar 68 -->
+      <div class="solaio-slab" data-slab="2" aria-hidden="true">
+        <div class="slab-edge"></div>
+        <div class="slab-core">
+          <span class="slab-floor-from">Opere</span>
+          <div class="slab-stamp">
+            <span class="slab-badge">Cambio Piano</span>
+            <strong class="slab-code">Fondamenta</strong>
+          </div>
+          <span class="slab-floor-to">Hangar 68 ↓</span>
+        </div>
+        <div class="slab-edge"></div>
+      </div>
+
       <!-- ====================================================================
            FLOOR 3: HANGAR 68 (ENHANCED VOLUMETRIC DUST + FREE REGISTRATION)
            ==================================================================== -->
@@ -521,8 +552,10 @@
               </dl>
 
               <div class="hangar-ctas">
-                <button
-                  type="button"
+                <a
+                  href="https://docs.google.com/forms/d/e/1FAIpQLSdiGIiEikvpallH9yCjGf-fpxpKbnXz8LR8vCr5F7H0q9Sq9A/viewform"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   id="btn-open-register"
                   class="btn-urbex btn-urbex-primary btn-hangar-register"
                 >
@@ -531,7 +564,7 @@
                     <path d="M8.2 4.9v10.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.8 2.2"/>
                   </svg>
                   <span>Registrati gratuitamente</span>
-                </button>
+                </a>
                 <a
                   href="assets/visionary-hangar68-2027.ics"
                   download="visionary-hangar68-2027.ics"
@@ -553,11 +586,15 @@
                 <a
                   href="assets/urbexvisionary.vcf"
                   download="urbexvisionary.vcf"
-                  class="btn-urbex"
+                  class="btn-urbex btn-hangar-contact"
                 >
                   <span><span class="tel-hide-xs">Salva </span>Contatto</span>
                 </a>
               </div>
+
+              <p class="hangar-privacy-note">
+                <strong>Informativa privacy:</strong> i dati inseriti per la registrazione (nome ed email) sono ricevuti da Alessandro Bacciocchi tramite Google Moduli e utilizzati esclusivamente per l’accredito gratuito e comunicazioni organizzative sulla mostra a Hangar 68, senza cessione a terzi.
+              </p>
             </div>
 
             <!-- Centered 2027 Copyright Footer + Bottom-Right Return-to-Home Icon -->
@@ -577,48 +614,6 @@
           </div>
         </div>
       </section>
-
-      <!-- ====================================================================
-           3 ARCHITECTURAL FLOOR-SLAB CROSS-SECTIONS (.solaio-slab)
-           ==================================================================== -->
-      <div class="solaio-slab" data-slab="0" aria-hidden="true">
-        <div class="slab-edge"></div>
-        <div class="slab-core">
-          <span class="slab-floor-from">Home</span>
-          <div class="slab-stamp">
-            <span class="slab-badge">Cambio Piano</span>
-            <strong class="slab-code">Primo Solaio</strong>
-          </div>
-          <span class="slab-floor-to">Chi sono ↓</span>
-        </div>
-        <div class="slab-edge"></div>
-      </div>
-
-      <div class="solaio-slab" data-slab="1" aria-hidden="true">
-        <div class="slab-edge"></div>
-        <div class="slab-core">
-          <span class="slab-floor-from">Chi sono</span>
-          <div class="slab-stamp">
-            <span class="slab-badge">Cambio Piano</span>
-            <strong class="slab-code">Secondo Solaio</strong>
-          </div>
-          <span class="slab-floor-to">Opere ↓</span>
-        </div>
-        <div class="slab-edge"></div>
-      </div>
-
-      <div class="solaio-slab" data-slab="2" aria-hidden="true">
-        <div class="slab-edge"></div>
-        <div class="slab-core">
-          <span class="slab-floor-from">Opere</span>
-          <div class="slab-stamp">
-            <span class="slab-badge">Cambio Piano</span>
-            <strong class="slab-code">Fondamenta</strong>
-          </div>
-          <span class="slab-floor-to">Hangar 68 ↓</span>
-        </div>
-        <div class="slab-edge"></div>
-      </div>
     </main>
   </div>
 
@@ -643,57 +638,7 @@
   </div>
 
   <!-- ========================================================================
-       DIALOG 1: FULL-SCREEN PORTFOLIO GRID (<dialog closedby="any">)
-       ======================================================================== -->
-  <dialog id="regesto-dialog" class="urbex-dialog regesto-modal" closedby="any" aria-labelledby="regesto-modal-title">
-    <div class="ud-shell">
-      <header class="ud-topbar">
-        <div class="ud-title-wrap">
-          <h1 id="regesto-modal-title" class="ud-h1">Le 24 fotografie in selezione</h1>
-          <p class="ud-sub">Selezione dal corpus di 55 · Galleria Buia</p>
-        </div>
-        <button type="button" id="regesto-close" class="sq-arrow-btn" autofocus aria-label="Chiudi elenco opere">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </header>
-
-      <div class="regesto-toolbar">
-        <div
-          class="regesto-tablist no-scrollbar"
-          role="tablist"
-          aria-label="Filtra le 24 opere"
-          id="regesto-tablist"
-        >
-          <button type="button" role="tab" id="rtab-all" data-filter="all" aria-selected="true" tabindex="0" class="regesto-tab">
-            Tutte (24)
-          </button>
-          <button type="button" role="tab" id="rtab-cap1" data-filter="cap1" aria-selected="false" tabindex="-1" class="regesto-tab">
-            I · Carte (6)
-          </button>
-          <button type="button" role="tab" id="rtab-cap2" data-filter="cap2" aria-selected="false" tabindex="-1" class="regesto-tab">
-            II · Soglie (6)
-          </button>
-          <button type="button" role="tab" id="rtab-cap3" data-filter="cap3" aria-selected="false" tabindex="-1" class="regesto-tab">
-            III · Gesti (6)
-          </button>
-          <button type="button" role="tab" id="rtab-cap4" data-filter="cap4" aria-selected="false" tabindex="-1" class="regesto-tab">
-            IV · Materia (6)
-          </button>
-        </div>
-      </div>
-
-      <div role="tabpanel" id="regesto-panel" aria-labelledby="rtab-all" tabindex="0" class="regesto-body">
-        <ul id="regesto-list" class="regesto-grid-list">
-          <!-- Populated by app.js with the selected photographs -->
-        </ul>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- ========================================================================
-       DIALOG 2: FULL-SCREEN PHOTOGRAPH LIGHTBOX WITH DESCRIPTION & 2.6x LOUPE
+       DIALOG 1: FULL-SCREEN PHOTOGRAPH LIGHTBOX WITH DESCRIPTION & 2.6x LOUPE
        ======================================================================== -->
   <dialog id="lightbox" class="urbex-dialog lightbox-modal" closedby="any" aria-labelledby="lb-title">
     <div class="ud-shell">
@@ -770,7 +715,7 @@
   </dialog>
 
   <!-- ========================================================================
-       DIALOG 3: FREE EXHIBITION REGISTRATION — HANGAR 68 (NETLIFY FORMS)
+       DIALOG 2: EXHIBITION REGISTRATION INFO — HANGAR 68 (SHOWN ONLY UNTIL GOOGLE FORM URL IS SET)
        ======================================================================== -->
   <dialog id="register-dialog" class="urbex-dialog register-modal" closedby="any" aria-labelledby="register-modal-title">
     <div class="ud-shell">
@@ -779,7 +724,7 @@
           <h1 id="register-modal-title" class="ud-h1">Registrazione gratuita · Hangar 68</h1>
           <p class="ud-sub">13 – 14 febbraio 2027 · 10:00–18:00 · Via Zara 68, Brescia</p>
         </div>
-        <button type="button" id="register-close" class="sq-arrow-btn" aria-label="Chiudi modulo di registrazione">
+        <button type="button" id="register-close" class="sq-arrow-btn" aria-label="Chiudi finestra di registrazione">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
@@ -787,131 +732,34 @@
       </header>
 
       <div class="register-body">
-        <form
-          id="hangar-register-form"
-          name="registrazione-mostra-hangar68"
-          method="POST"
-          action="/"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
-          class="reg-form"
-        >
-          <input type="hidden" name="form-name" value="registrazione-mostra-hangar68">
-          <input type="hidden" name="subject" id="reg-subject" value="Accredito Hangar 68 · VISIONARY (%{submissionId})">
-          <input type="hidden" name="codice_accredito" id="reg-codice" value="">
-          <input type="hidden" name="numero_persone" id="reg-num-persone" value="1">
-          <p class="sr-only" aria-hidden="true">
-            <label>Non compilare questo campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+        <div class="reg-notice-card">
+          <p class="reg-notice-lead">
+            Il modulo Google per l’accredito gratuito online sarà attivo a breve su questa pagina.
+          </p>
+          <p class="reg-notice-prose">
+            L’ingresso alla mostra è gratuito. Se desideri prenotare fin d’ora il tuo accesso o ricevere comunicazione all’apertura delle iscrizioni, puoi scrivere direttamente a <strong>@urbexvisionary</strong> oppure salvare subito le date in calendario.
           </p>
 
-          <div class="reg-field">
-            <label for="reg-nome">Nome e cognome</label>
-            <input
-              type="text"
-              id="reg-nome"
-              name="nome"
-              required
-              autocomplete="name"
-              placeholder="Es. Giulia Conti"
-            >
-          </div>
-
-          <div class="reg-field">
-            <label for="reg-email">Email per accredito</label>
-            <input
-              type="email"
-              id="reg-email"
-              name="email"
-              required
-              autocomplete="email"
-              placeholder="nome@esempio.it"
-            >
-          </div>
-
-          <div class="reg-field-row">
-            <div class="reg-field">
-              <label for="reg-giorno">Giornata di visita</label>
-              <select id="reg-giorno" name="giorno" required>
-                <option value="Sabato 13 febbraio 2027">Sabato 13 febbraio 2027</option>
-                <option value="Domenica 14 febbraio 2027">Domenica 14 febbraio 2027</option>
-                <option value="Entrambe le giornate (13–14 febbraio)">Entrambe le giornate (13–14 feb)</option>
-              </select>
-            </div>
-
-            <div class="reg-field">
-              <label for="reg-partecipanti">Partecipanti</label>
-              <select id="reg-partecipanti" name="partecipanti">
-                <option value="1 persona">1 persona</option>
-                <option value="2 persone">2 persone</option>
-                <option value="3 persone">3 persone</option>
-                <option value="4 persone">4 persone</option>
-                <option value="Gruppo (5+ persone)">Gruppo (5+ persone)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="reg-field">
-            <label for="reg-note">Note o fascia oraria indicativa <span class="reg-opt">(opzionale)</span></label>
-            <input
-              type="text"
-              id="reg-note"
-              name="note"
-              placeholder="Es. Mattina ore 11:00"
-            >
-          </div>
-
-          <p id="reg-error-msg" class="reg-error-msg" role="alert" hidden></p>
-
-          <div class="reg-form-footer">
-            <p class="reg-free-note">Ingresso gratuito · Nessun pagamento richiesto.</p>
-            <button type="submit" id="reg-submit-btn" class="btn-urbex btn-urbex-primary reg-submit-btn">
-              <span>Conferma registrazione gratuita</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- CONFIRMED FREE EXHIBITION PASS -->
-        <div id="reg-confirmation" class="reg-confirmation" hidden aria-live="polite">
-          <div class="reg-pass-card">
-            <div class="reg-pass-top">
-              <span class="reg-pass-badge">
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m4.5 10.5 3.6 3.6 7.4-7.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>Accredito gratuito confermato</span>
-              </span>
-              <span id="pass-ref-code" class="reg-pass-code">H68-2027</span>
-            </div>
-
-            <p id="pass-holder-name" class="reg-pass-holder">Ospite accreditato</p>
-
-            <dl class="reg-pass-details">
-              <div>
-                <dt>Data scelta</dt>
-                <dd id="pass-date-val">Sabato 13 febbraio 2027</dd>
-              </div>
-              <div>
-                <dt>Accesso</dt>
-                <dd id="pass-guests-val">1 persona · Gratuito</dd>
-              </div>
-              <div>
-                <dt>Sede &amp; Orari</dt>
-                <dd>Hangar 68 · Via Zara 68, Brescia · 10:00–18:00</dd>
-              </div>
-            </dl>
-          </div>
+          <p class="reg-privacy-box">
+            <strong>Informativa privacy:</strong> all’apertura del modulo, i dati raccolti (nome ed email) saranno ricevuti da Alessandro Bacciocchi tramite Google Moduli e utilizzati esclusivamente per l’accredito gratuito e comunicazioni organizzative sulla mostra a Hangar 68, senza cessione a terzi.
+          </p>
 
           <div class="reg-confirm-actions">
             <a
+              href="https://www.instagram.com/urbexvisionary/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-urbex btn-urbex-primary btn-urbex-sm"
+            >
+              <span>Scrivi a @urbexvisionary ↗</span>
+            </a>
+            <a
               href="assets/visionary-hangar68-2027.ics"
               download="visionary-hangar68-2027.ics"
-              class="btn-urbex btn-urbex-primary btn-urbex-sm"
+              class="btn-urbex btn-urbex-sm"
             >
               <span>Salva in Calendario (.ics)</span>
             </a>
-            <button type="button" id="reg-reset-btn" class="btn-urbex btn-urbex-sm">
-              <span>Nuova registrazione</span>
-            </button>
             <button type="button" id="reg-done-btn" class="btn-urbex btn-urbex-sm">
               <span>Chiudi</span>
             </button>

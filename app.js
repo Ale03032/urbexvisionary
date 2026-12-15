@@ -17,6 +17,8 @@
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let prefersReduced = reducedMotionQuery.matches;
   const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const mobileFlowQuery = window.matchMedia('(max-width: 900px)');
+  let isMobileFlow = mobileFlowQuery.matches;
 
   const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
   const smoothstep = (edge0, edge1, x) => {
@@ -42,6 +44,7 @@
   const palStories = [...document.querySelectorAll('.pal-story')];
   const palHitBtns = [...document.querySelectorAll('.pal-hit-btn')];
   const mobileBtns = [...document.querySelectorAll('.mobile-floor-bar .shaft-btn')];
+  const topbarFloorBtns = [...document.querySelectorAll('.pov-actions [data-goto-floor]')];
   const snapStops = [...document.querySelectorAll('.floor-snap-stop')];
   const cameraViewport = document.getElementById('camera-viewport');
   const MAX_FLOOR = 3;
@@ -50,9 +53,6 @@
   let currentCam = 0;
   let camVelocity = 0;
   let animRaf = 0;
-  let isUserPointerScroll = false;
-  let scrollSettleTimer = 0;
-  let programmaticScrollUntilMs = 0;
 
   // Hooks notified whenever building floor camera moves
   let onFloorCameraUpdated = () => {};
@@ -64,6 +64,13 @@
   function getFloorScrollPositions() {
     const vh = window.innerHeight || getStableViewportHeight();
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    if (isMobileFlow && floorScenes.length === MAX_FLOOR + 1) {
+      const topbarEl = document.querySelector('.pov-topbar');
+      const topbarOffset = topbarEl ? topbarEl.offsetHeight : 56;
+      return floorScenes.map((scene, idx) =>
+        idx === 0 ? 0 : Math.min(maxScroll, Math.max(0, scene.offsetTop - topbarOffset))
+      );
+    }
     if (snapStops.length === MAX_FLOOR + 1) {
       return snapStops.map((stop) => Math.min(maxScroll, stop.offsetTop));
     }
@@ -87,53 +94,70 @@
   }
 
   function applyCameraTransform(cam) {
-    const vh = getStableViewportHeight();
-    const slabRatio = 0.28;
-    const floorPitch = vh * (1 + slabRatio);
-    const slabHeightPx = Math.round(vh * slabRatio);
     const nearestFloor = Math.max(0, Math.min(MAX_FLOOR, Math.round(cam)));
 
-    for (const scene of floorScenes) {
-      const f = Number(scene.getAttribute('data-floor')) || 0;
-      const rel = f - cam;
-      const absRel = Math.abs(rel);
+    if (isMobileFlow) {
+      for (const scene of floorScenes) {
+        scene.style.visibility = '';
+        scene.style.pointerEvents = '';
+        scene.style.opacity = '';
+        scene.style.transform = '';
+        const bw = scene.querySelector('.room-backwall');
+        if (bw) bw.style.transform = '';
+      }
+      for (const slab of slabs) {
+        slab.style.visibility = '';
+        slab.style.height = '';
+        slab.style.transform = '';
+      }
+    } else {
+      const vh = getStableViewportHeight();
+      const slabRatio = 0.28;
+      const floorPitch = vh * (1 + slabRatio);
+      const slabHeightPx = Math.round(vh * slabRatio);
 
-      if (absRel > 1.18) {
-        scene.style.visibility = 'hidden';
-        scene.style.pointerEvents = 'none';
-        continue;
+      for (const scene of floorScenes) {
+        const f = Number(scene.getAttribute('data-floor')) || 0;
+        const rel = f - cam;
+        const absRel = Math.abs(rel);
+
+        if (absRel > 1.18) {
+          scene.style.visibility = 'hidden';
+          scene.style.pointerEvents = 'none';
+          continue;
+        }
+
+        scene.style.visibility = 'visible';
+        scene.style.pointerEvents = absRel < 1.05 ? 'auto' : 'none';
+
+        const yPx = rel * floorPitch;
+        const zPx = prefersReduced ? 0 : -Math.pow(absRel, 1.25) * 165;
+        const rotX = prefersReduced ? 0 : rel * -7.5;
+        const scale = prefersReduced ? 1 : Math.max(0.92, 1 - absRel * 0.065);
+        const opacity = Math.max(0.16, 1 - Math.pow(absRel, 1.15) * 0.78);
+
+        scene.style.opacity = opacity.toFixed(3);
+        scene.style.transform = `translate3d(0, ${yPx.toFixed(1)}px, ${zPx.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+
+        const bw = scene.querySelector('.room-backwall');
+        if (bw && !prefersReduced) {
+          bw.style.transform = `translate3d(0, ${(rel * -72).toFixed(1)}px, -110px) scale(1.12)`;
+        }
       }
 
-      scene.style.visibility = 'visible';
-      scene.style.pointerEvents = f === nearestFloor ? 'auto' : 'none';
-
-      const yPx = rel * floorPitch;
-      const zPx = prefersReduced ? 0 : -Math.pow(absRel, 1.25) * 165;
-      const rotX = prefersReduced ? 0 : rel * -7.5;
-      const scale = prefersReduced ? 1 : Math.max(0.92, 1 - absRel * 0.065);
-      const opacity = Math.max(0.16, 1 - Math.pow(absRel, 1.15) * 0.78);
-
-      scene.style.opacity = opacity.toFixed(3);
-      scene.style.transform = `translate3d(0, ${yPx.toFixed(1)}px, ${zPx.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-
-      const bw = scene.querySelector('.room-backwall');
-      if (bw && !prefersReduced) {
-        bw.style.transform = `translate3d(0, ${(rel * -72).toFixed(1)}px, -110px) scale(1.12)`;
+      for (const slab of slabs) {
+        const s = Number(slab.getAttribute('data-slab')) || 0;
+        const relFloorAbove = s - cam;
+        if (relFloorAbove < -1.25 || relFloorAbove > 0.3) {
+          slab.style.visibility = 'hidden';
+          continue;
+        }
+        slab.style.visibility = 'visible';
+        slab.style.height = `${slabHeightPx}px`;
+        const slabTopY = relFloorAbove * floorPitch + vh;
+        const zSlab = prefersReduced ? 0 : 48;
+        slab.style.transform = `translate3d(0, ${slabTopY.toFixed(1)}px, ${zSlab}px)`;
       }
-    }
-
-    for (const slab of slabs) {
-      const s = Number(slab.getAttribute('data-slab')) || 0;
-      const relFloorAbove = s - cam;
-      if (relFloorAbove < -1.25 || relFloorAbove > 0.3) {
-        slab.style.visibility = 'hidden';
-        continue;
-      }
-      slab.style.visibility = 'visible';
-      slab.style.height = `${slabHeightPx}px`;
-      const slabTopY = relFloorAbove * floorPitch + vh;
-      const zSlab = prefersReduced ? 0 : 48;
-      slab.style.transform = `translate3d(0, ${slabTopY.toFixed(1)}px, ${zSlab}px)`;
     }
 
     palStories.forEach((st, idx) => {
@@ -154,6 +178,14 @@
       else btn.removeAttribute('aria-current');
     });
 
+    topbarFloorBtns.forEach((btn) => {
+      const fIdx = Number(btn.getAttribute('data-goto-floor'));
+      const active = fIdx === nearestFloor;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+
     onFloorCameraUpdated(cam);
   }
 
@@ -169,7 +201,7 @@
       return;
     }
 
-    const followFactor = isCoarsePointer ? 0.24 : 0.14;
+    const followFactor = isCoarsePointer ? 0.28 : 0.2;
     const step = diff * followFactor;
     camVelocity = step;
     currentCam += step;
@@ -189,22 +221,10 @@
     const stops = getFloorScrollPositions();
     const top = stops[targetIdx];
     if (typeof top === 'number') {
-      programmaticScrollUntilMs = performance.now() + 900;
       window.scrollTo({
         top,
         behavior: prefersReduced || forceInstant ? 'auto' : 'smooth',
       });
-    }
-  }
-
-  function settleFloorAlignmentIfStranded() {
-    if (isUserPointerScroll || performance.now() < programmaticScrollUntilMs) return;
-    const cam = computeTargetCam();
-    const nearest = Math.round(cam);
-    const dist = Math.abs(cam - nearest);
-    // Avoid landing stranded over a concrete slab transition band (0.34..0.66)
-    if (dist > 0.34 && dist < 0.66) {
-      scrollToFloor(nearest);
     }
   }
 
@@ -214,25 +234,16 @@
     applyCameraTransform(currentCam);
   };
 
-  window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch') isUserPointerScroll = true;
-  }, { passive: true });
-  window.addEventListener('pointerup', () => { isUserPointerScroll = false; }, { passive: true });
-  window.addEventListener('pointercancel', () => { isUserPointerScroll = false; }, { passive: true });
-
-  window.addEventListener('scroll', () => {
-    requestCameraUpdate();
-    if (!('onscrollend' in window)) {
-      clearTimeout(scrollSettleTimer);
-      scrollSettleTimer = window.setTimeout(settleFloorAlignmentIfStranded, 220);
-    }
-  }, { passive: true });
-
-  if ('onscrollend' in window) {
-    window.addEventListener('scrollend', settleFloorAlignmentIfStranded, { passive: true });
-  }
+  window.addEventListener('scroll', requestCameraUpdate, { passive: true });
 
   window.addEventListener('resize', () => {
+    isMobileFlow = mobileFlowQuery.matches;
+    currentCam = computeTargetCam();
+    applyCameraTransform(currentCam);
+  });
+
+  mobileFlowQuery.addEventListener('change', (e) => {
+    isMobileFlow = e.matches;
     currentCam = computeTargetCam();
     applyCameraTransform(currentCam);
   });
@@ -428,8 +439,8 @@
       stageH = Math.max(280, Math.round(window.innerHeight * 0.6));
     }
 
-    const hudReserve = stageW < 640 ? 118 : 82;
-    const plateH = Math.round(clamp((stageH - hudReserve) * 0.84, 148, 430));
+    const hudReserve = stageW < 640 ? 136 : 90;
+    const plateH = Math.round(clamp((stageH - hudReserve) * 0.82, 148, 430));
     if (miniCorridorPane) {
       miniCorridorPane.style.setProperty('--mini-plate-h', `${plateH}px`);
     }
@@ -1377,7 +1388,6 @@
   const btnMiniLoupe = document.getElementById('btn-mini-loupe');
   const lbToggleLoupe = document.getElementById('lb-toggle-loupe');
 
-  const regestoDialog = document.getElementById('regesto-dialog');
   const lightbox = document.getElementById('lightbox');
   const registerDialog = document.getElementById('register-dialog');
   const lbImg = document.getElementById('lb-img');
@@ -1428,7 +1438,7 @@
   }
 
   function findPhotoUnderPoint(cx, cy) {
-    if ((regestoDialog && regestoDialog.open) || (registerDialog && registerDialog.open)) {
+    if (registerDialog && registerDialog.open) {
       return null;
     }
 
@@ -1441,7 +1451,7 @@
       return null;
     }
 
-    if (Math.abs(currentCam - 2) > 0.45 || miniViewMode !== 'corridor' || !miniCorridorPane) {
+    if (Math.abs(currentCam - 2) > 0.68 || miniViewMode !== 'corridor' || !miniCorridorPane) {
       return null;
     }
 
@@ -1518,7 +1528,7 @@
     document.body.classList.add('loupe-dragging');
   }
 
-  function setLoupeEnabled(nextState) {
+  function setLoupeEnabled(nextState, silent = false) {
     loupeEnabled = Boolean(nextState);
     document.body.classList.toggle('loupe-mode', loupeEnabled);
     if (btnMiniLoupe) btnMiniLoupe.setAttribute('aria-pressed', String(loupeEnabled));
@@ -1529,11 +1539,15 @@
         setOpereViewMode('corridor');
       }
       ensureLoupeHost();
-      showLoupeToast('Lente 2.6× attiva · Passa sulle fotografie per esplorare i dettagli');
+      if (!silent) {
+        showLoupeToast('Lente 2.6× attiva · Passa sulle fotografie per esplorare i dettagli');
+      }
       updateLoupeAt(lastClientX, lastClientY, false);
     } else {
       hideLoupe();
-      showLoupeToast('Lente d’ingrandimento disattivata');
+      if (!silent) {
+        showLoupeToast('Lente d’ingrandimento disattivata');
+      }
     }
   }
 
@@ -1588,6 +1602,9 @@
 
   async function closeTopLayer(el) {
     if (!el || !el.open) return;
+    if (el === lightbox && loupeEnabled) {
+      setLoupeEnabled(false, true);
+    }
     if (!supportsTopLayerExit()) {
       el.setAttribute('data-closing', '');
       const animations = el.getAnimations ? el.getAnimations({ subtree: true }) : [];
@@ -1628,92 +1645,7 @@
     }
   }
 
-  /* 5A. Full-Screen 55-Work Grid Modal (#regesto-dialog) */
-  const btnInlineRegesto = document.getElementById('btn-inline-regesto');
-  const btnCloseRegesto = document.getElementById('regesto-close');
-  const regestoList = document.getElementById('regesto-list');
-  const regestoPanel = document.getElementById('regesto-panel');
-  const regTabs = [...document.querySelectorAll('#regesto-tablist [role="tab"]')];
-
-  let regFilter = 'all';
-
-  function renderRegestoModal() {
-    if (!regestoList) return;
-    const filtered = works.filter((w) => {
-      if (regFilter.startsWith('cap')) return w.chapter === regFilter;
-      return true;
-    });
-
-    regestoList.innerHTML = filtered.map((w) => {
-      const cleanTitle = formatTitleCase(w.title);
-      return `
-        <li>
-          <button
-            type="button"
-            class="reg-card-btn"
-            data-open-plate="${w.id}"
-            aria-label="Apri fotografia: ${cleanTitle}"
-          >
-            <div class="reg-card-thumb">
-              <img
-                src="photos/thumbs/${w.code}.webp"
-                alt="${cleanTitle}"
-                width="${w.tw}"
-                height="${w.th}"
-                decoding="async"
-                draggable="false"
-              >
-            </div>
-            <div class="rcb-title">${cleanTitle}</div>
-          </button>
-        </li>
-      `;
-    }).join('');
-  }
-
-  function selectRegTab(targetTab, moveFocus = false) {
-    if (!targetTab) return;
-    regFilter = targetTab.dataset.filter || 'all';
-    for (const t of regTabs) {
-      const sel = t === targetTab;
-      t.setAttribute('aria-selected', String(sel));
-      t.tabIndex = sel ? 0 : -1;
-    }
-    if (regestoPanel) regestoPanel.setAttribute('aria-labelledby', targetTab.id);
-    if (moveFocus) targetTab.focus();
-    renderRegestoModal();
-  }
-
-  regTabs.forEach((t) => {
-    t.addEventListener('click', () => selectRegTab(t, false));
-    t.addEventListener('keydown', (e) => {
-      const idx = regTabs.indexOf(t);
-      let next = -1;
-      if (e.key === 'ArrowRight') next = (idx + 1) % regTabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + regTabs.length) % regTabs.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = regTabs.length - 1;
-      if (next !== -1) {
-        e.preventDefault();
-        selectRegTab(regTabs[next], true);
-      }
-    });
-  });
-
-  const openRegestoModal = () => {
-    if (!regestoDialog) return;
-    regestoDialog.removeAttribute('data-closing');
-    renderRegestoModal();
-    if (!regestoDialog.open) regestoDialog.showModal();
-  };
-
-  if (btnInlineRegesto) btnInlineRegesto.addEventListener('click', openRegestoModal);
-  if (btnCloseRegesto && regestoDialog) {
-    btnCloseRegesto.addEventListener('click', () => closeTopLayer(regestoDialog));
-  }
-  attachDialogBehaviors(regestoDialog);
-
-  /* 5B. Full-Screen Museum Lightbox (#lightbox — All 55 Works + Description + Loupe) */
+  /* 5A. Full-Screen Museum Lightbox (#lightbox — Selected 24 Works + Description + Loupe) */
   const lbPlate = document.getElementById('lb-plate');
   const lbCategory = document.getElementById('lb-category');
   const lbTitle = document.getElementById('lb-title');
@@ -1758,7 +1690,6 @@
 
   function openPlate(id) {
     if (!lightbox) return;
-    if (regestoDialog?.open) regestoDialog.close();
     lightbox.removeAttribute('data-closing');
     populatePlate(id);
     if (!lightbox.open) lightbox.showModal();
@@ -1781,7 +1712,11 @@
   if (lightbox) {
     attachDialogBehaviors(lightbox);
     lightbox.addEventListener('close', () => {
-      hideLoupe();
+      if (loupeEnabled) {
+        setLoupeEnabled(false, true);
+      } else {
+        hideLoupe();
+      }
       ensureLoupeHost();
     });
 
@@ -1838,27 +1773,29 @@
     }
   }
 
-  /* 5C. Free Exhibition Registration Modal — Hangar 68 (Netlify Forms) */
+  /* 5B. Free Exhibition Registration — Hangar 68 (Google Form Link or Honest Notice Dialog) */
   const btnOpenRegister = document.getElementById('btn-open-register');
   const btnCloseRegister = document.getElementById('register-close');
-  const regForm = document.getElementById('hangar-register-form');
-  const regSubmitBtn = document.getElementById('reg-submit-btn');
-  const regErrorMsg = document.getElementById('reg-error-msg');
-  const regConfirmation = document.getElementById('reg-confirmation');
-  const passHolderName = document.getElementById('pass-holder-name');
-  const passDateVal = document.getElementById('pass-date-val');
-  const passGuestsVal = document.getElementById('pass-guests-val');
-  const passRefCode = document.getElementById('pass-ref-code');
-  const regResetBtn = document.getElementById('reg-reset-btn');
   const regDoneBtn = document.getElementById('reg-done-btn');
+  const googleFormUrl = typeof window.HANGAR68_GOOGLE_FORM_URL === 'string'
+    ? window.HANGAR68_GOOGLE_FORM_URL.trim()
+    : '';
 
-  function openRegisterModal() {
-    if (!registerDialog) return;
-    registerDialog.removeAttribute('data-closing');
-    if (!registerDialog.open) registerDialog.showModal();
+  if (btnOpenRegister) {
+    if (googleFormUrl) {
+      btnOpenRegister.setAttribute('href', googleFormUrl);
+      btnOpenRegister.setAttribute('target', '_blank');
+      btnOpenRegister.setAttribute('rel', 'noopener noreferrer');
+    } else {
+      btnOpenRegister.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!registerDialog) return;
+        registerDialog.removeAttribute('data-closing');
+        if (!registerDialog.open) registerDialog.showModal();
+      });
+    }
   }
 
-  if (btnOpenRegister) btnOpenRegister.addEventListener('click', openRegisterModal);
   if (btnCloseRegister && registerDialog) {
     btnCloseRegister.addEventListener('click', () => closeTopLayer(registerDialog));
   }
@@ -1867,116 +1804,6 @@
   }
   attachDialogBehaviors(registerDialog);
 
-  if (regResetBtn && regForm && regConfirmation) {
-    regResetBtn.addEventListener('click', () => {
-      regForm.reset();
-      regConfirmation.hidden = true;
-      regForm.hidden = false;
-      if (regErrorMsg) regErrorMsg.hidden = true;
-      document.getElementById('reg-nome')?.focus();
-    });
-  }
-
-  if (regForm) {
-    const LIVE_NETLIFY_FORM_URL = 'https://urbexvisionary.netlify.app/';
-    const regSubjectInput = document.getElementById('reg-subject');
-    const regCodiceInput = document.getElementById('reg-codice');
-    const regNumPersoneInput = document.getElementById('reg-num-persone');
-
-    regForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (regErrorMsg) regErrorMsg.hidden = true;
-
-      const initialData = new FormData(regForm);
-      if (String(initialData.get('bot-field') || '').trim()) {
-        return;
-      }
-
-      const nome = String(initialData.get('nome') || '').trim();
-      const email = String(initialData.get('email') || '').trim();
-      const giorno = String(initialData.get('giorno') || 'Sabato 13 febbraio 2027').trim();
-      const partecipanti = String(initialData.get('partecipanti') || '1 persona').trim();
-
-      if (!nome || !email) return;
-
-      const parsedCount = Number.parseInt(partecipanti, 10);
-      const numPersone = Number.isFinite(parsedCount) && parsedCount > 0
-        ? parsedCount
-        : (partecipanti.includes('5') ? 5 : 1);
-
-      const codeHash = String(
-        Math.abs(
-          Array.from(`${nome}${email}${giorno}`).reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0)
-        ) % 9000 + 1000
-      );
-      const passCode = `H68-${codeHash}`;
-      const subjectLine = `Accredito Hangar 68 · ${nome} (${partecipanti} · ${giorno})`;
-
-      if (regCodiceInput) regCodiceInput.value = passCode;
-      if (regNumPersoneInput) regNumPersoneInput.value = String(numPersone);
-      if (regSubjectInput) regSubjectInput.value = subjectLine;
-
-      const submitSpan = regSubmitBtn?.querySelector('span');
-      const prevBtnLabel = submitSpan ? submitSpan.textContent : 'Conferma registrazione gratuita';
-      if (regSubmitBtn) regSubmitBtn.disabled = true;
-      if (submitSpan) submitSpan.textContent = 'Registrazione in corso…';
-
-      const encodedBody = new URLSearchParams(new FormData(regForm)).toString();
-      const isNetlifyOrigin = window.location.hostname.endsWith('netlify.app');
-
-      let succeeded = false;
-      try {
-        const ctrl = new AbortController();
-        const timer = window.setTimeout(() => ctrl.abort(), 9500);
-        try {
-          if (isNetlifyOrigin) {
-            const res = await fetch('/', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: encodedBody,
-              signal: ctrl.signal,
-            });
-            succeeded = res.ok;
-          } else {
-            // Works from Desktop file://, localhost, or any mirror domain by posting directly to Netlify Forms
-            await fetch(LIVE_NETLIFY_FORM_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: encodedBody,
-              signal: ctrl.signal,
-            });
-            succeeded = true;
-          }
-        } finally {
-          window.clearTimeout(timer);
-        }
-      } catch (_err) {
-        succeeded = false;
-      } finally {
-        if (regSubmitBtn) regSubmitBtn.disabled = false;
-        if (submitSpan) submitSpan.textContent = prevBtnLabel;
-      }
-
-      if (!succeeded) {
-        if (regErrorMsg) {
-          regErrorMsg.textContent =
-            'Impossibile completare l’invio in questo momento. Verifica la connessione internet e riprova.';
-          regErrorMsg.hidden = false;
-        }
-        return;
-      }
-
-      if (passHolderName) passHolderName.textContent = nome;
-      if (passDateVal) passDateVal.textContent = giorno;
-      if (passGuestsVal) passGuestsVal.textContent = `${partecipanti} · Ingresso gratuito`;
-      if (passRefCode) passRefCode.textContent = passCode;
-
-      regForm.hidden = true;
-      if (regConfirmation) regConfirmation.hidden = false;
-    });
-  }
-
   // Global keyboard shortcuts (L for 2.6x Loupe, ArrowLeft/ArrowRight & J/K for corridor on Floor 2)
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1984,15 +1811,15 @@
     if (target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
 
     if (e.key === 'l' || e.key === 'L') {
-      if (Math.abs(currentCam - 2) < 0.48 || (lightbox && lightbox.open)) {
+      if (Math.abs(currentCam - 2) < 0.68 || (lightbox && lightbox.open)) {
         setLoupeEnabled(!loupeEnabled);
       }
       return;
     }
 
-    if (lightbox?.open || regestoDialog?.open || registerDialog?.open) return;
+    if (lightbox?.open || registerDialog?.open) return;
 
-    if (Math.abs(currentCam - 2) < 0.45 && miniViewMode === 'corridor') {
+    if (Math.abs(currentCam - 2) < 0.68 && miniViewMode === 'corridor') {
       if (e.key === 'ArrowRight' || e.key === 'j' || e.key === 'J') {
         if (e.key === 'ArrowRight') e.preventDefault();
         stepMiniCorridorBy(1);

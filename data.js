@@ -1057,3 +1057,6 @@ window.PORTFOLIO_SELECTION = [
 
 // URL del sito della galleria completa (55 opere). Se vuoto, il link resta nascosto.
 window.PORTFOLIO_GALLERY_URL = '';
+
+// URL del Google Form per la registrazione gratuita alla mostra a Hangar 68.
+window.HANGAR68_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdiGIiEikvpallH9yCjGf-fpxpKbnXz8LR8vCr5F7H0q9Sq9A/viewform';
